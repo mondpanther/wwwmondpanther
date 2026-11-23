@@ -1,0 +1,100 @@
+---
+title: "Are lower fees for EU students really a cost?"
+description: |
+  The EU wants its students back on home fees at UK universities; British commentary treats this as a
+  concession with a price tag of £0.6–1.2 billion. The 2021 fee increase lets us check. Demand turns out to be
+  highly price-elastic outside the Russell Group, and reversing the increase would raise fee income from EU
+  students for most of the sector.
+author:
+  - name: Ralf Martin
+date: 2026-11-23
+output:
+  distill::distill_article:
+    self_contained: false
+categories:
+  - Higher Education
+  - Brexit
+  - UK
+  - EU
+preview: fig_index.png
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, out.width = "100%")
+```
+
+
+A wide spectrum of commentators seem upset about the demand by the EU to allow lower tuition fees for EU students as part of the latest deal. The framing has been remarkably consistent: a concession to Brussels, paid for by universities that can ill afford it. The *i* put the "Brexit reset bill" at £580m. *Times Higher Education* called EU fees a "£1.2 billion bargaining chip". UK sources briefed that any reduction was a "non-starter". At the November summit the question was parked for six months, with the EU asking for home fees and the UK offering at most a reduced international rate.
+
+Underneath the disagreement about whether the price is worth paying sits an assumption nobody has examined: that there *is* a price. The figures being quoted are the fee income universities book from EU students today, at today's EU student numbers. They assume that if fees fell, nobody extra would come.
+
+We have a way to check that assumption, because the UK ran the experiment in reverse. From August 2021, EU students starting courses in England lost home-fee status and access to Student Finance England loans, and moved to international fees. What happened next tells us how price-sensitive demand for a UK degree is — and therefore what reversing the change would do.
+
+## What happened to EU students
+
+The HESA data are clear. Indexed to 2003/04, EU enrolments at UK universities grew steadily for fifteen years — faster than UK enrolments, roughly in line with non-EU — and then, from 2021/22, fell off a cliff. EU undergraduate numbers dropped by about 60% in four years and EU postgraduate numbers by more than half, while non-EU numbers kept rising. By 2024/25 there were fewer EU students in the UK than in 2003/04. (Levels are in the appendix: EU undergraduates fell from about 81,000 in 2014/15 to 39,000 in 2024/25, EU postgraduates from 46,000 to 24,000.)
+
+```{r fig-index, fig.cap="Enrolments at UK HE providers by origin and level, index 2003/04 = 100 (log scale). Dashed vertical lines mark breaks in the HESA series. Source: HESA."}
+knitr::include_graphics("fig_index.png")
+```
+
+
+## Turning the shock into an elasticity
+
+The price an EU student faced in 2016 was the home fee: roughly £9,000 for an undergraduate, often less for a master's. The price in 2024 is the international fee, which varies enormously across universities — from under £15,000 at many post-1992 institutions to £35,000 and more at the most selective. So the *size* of the price increase differed by university, and we can ask whether universities that raised the EU price more lost more EU students.
+
+Non-EU students at the same university are the natural comparison group. They faced the same Covid, the same visa environment and the same university, but no change in fee status. The difference between the two groups' enrolment changes, divided by the difference in their price changes, is a price elasticity for each university.
+
+The chart below shows the distribution of those elasticities, separately for the 24 Russell Group universities and for everyone else. The red line marks an elasticity of −1, the point at which a price cut exactly pays for itself.
+
+```{r fig-el, fig.cap="Provider-level price elasticities of EU demand, 2016/17→2024/25. Each observation is a university × level (undergraduate or postgraduate); dashed lines are group medians, the red line marks unit elasticity. Source: HESA Tables 1, 6; author's calculations."}
+knitr::include_graphics("fig_elasticities.png")
+```
+
+
+Two things stand out. Demand at Russell Group universities is relatively inelastic and tightly clustered, with a median around −1.3 to −1.5: they roughly doubled the price facing EU students and lost a bit more than half of them. Demand everywhere else is far more elastic, with medians around −2 and a long tail of universities that lost almost their entire EU intake despite raising the EU price by less — because their international fees were never that far above £9,000 to begin with.
+
+## What a reversal would do to fee income
+
+If the elasticity is below −1, cutting the price raises revenue. The table shows what putting EU students back on each university's current home fee would do to income from EU students, using the within-sample counterfactual — EU numbers recovering to where they would be had they tracked non-EU numbers at the same university — priced at each university's actual fee income per home student.
+
+| | EU students 2024/25 | EU fee income now | Counterfactual | Change |
+|---|---|---|---|---|
+| Russell Group, undergraduate | 14,200 | £375m | £383m | +2% |
+| Russell Group, postgraduate | 10,800 | £298m | £278m | −7% |
+| Other universities, undergraduate | 15,500 | £269m | £599m | +123% |
+| Other universities, postgraduate | 6,800 | £109m | £384m | +253% |
+| **All** | **47,300** | **£1.05bn** | **£1.64bn** | **+56%** |
+
+*Fee income is fee income per full-time student × EU headcount, so indicative rather than accounting data; universities in the elasticity sample with fee data for 2024/25. Source: HESA; author's calculations.*
+
+For the Russell Group the fee increase was close to revenue-neutral, and so would be its reversal: they lost half their EU students but more than doubled the fee on the rest. For the rest of the sector, which is most of it, the 2021 change looks like it *cost* money. The robustness checks below narrow these numbers, but not their sign for non-Russell undergraduate provision.
+
+## Caveats, and why they don't rescue the trade-off story
+
+Two objections are worth taking seriously, and they pull in opposite directions. The first is that this is Covid, not price. But comparing EU with non-EU students nets out anything the pandemic did to foreign demand in general — and at undergraduate level non-EU numbers show no break at all around 2020. More telling is the timing: a Covid shock should hit in 2020–22 and fade, whereas the EU gap widens *every year* through 2024/25, which is exactly what a permanent fee change does as each new cohort pays the higher fee and the old cohorts graduate. The second objection is the mirror image: that universities simply swapped EU students for other foreign or home students, so the fall *relative* to a control overstates the demand response. Comparing EU numbers with their own pre-2021 trend — no control group at all — still shows them 60–140 log points below where they were heading. The fall is absolute, not just relative.
+
+```{r fig-grp, fig.cap="Enrolments by origin, Russell Group vs other providers, index 2016/17 = 100 (log scale). Red dashed line: EU students lose home-fee status for entrants from 2021/22. Source: HESA Table 1."}
+knitr::include_graphics("fig_groups.png")
+```
+
+Rerunning the exercise with UK students as the comparison, or against the EU pre-2021 trend (fitted either to 2015–2020 or to the pre-Covid years 2014–2019), gives smaller elasticities: roughly −0.75 to −1 for the Russell Group and −1.2 to −1.6 for the rest, against −1.3 and −2 to −3 in the main version. The non-EU comparison is the upper end (the post-2020 non-EU boom flatters it, especially at postgraduate level); the others are the lower end. What survives every version: the ranking, and the fact that undergraduate demand outside the Russell Group is price-elastic. What doesn't: the size of the sector-wide gain. Under the alternative designs, reversing the fee increase would cut Russell Group EU income by up to 40%, raise non-Russell undergraduate income by 40–140%, raise non-Russell postgraduate income by 10–50% rather than tripling it, and leave the sector total somewhere between −5% and +30%, against +56% in the main version. So read the table above as the top of a range whose bottom is roughly revenue-neutral for the sector.
+
+The fee measure is realised income per head, so a cohort mixture; the counterfactual ignores capacity constraints; and "home fee" in the EU's proposal may or may not come with tuition-fee loans, which matters for take-up.
+
+None of this changes the central point. The numbers being quoted as the cost of the EU's demand value the status quo at current enrolment and ignore the demand response entirely. The evidence from 2021 says that response is large: for the sector as a whole, reversing the fee increase would be somewhere between roughly revenue-neutral and a gain of half as much again, and the "£580m bill" is at best the upper bound of a cost that most ways of doing the sums put at zero or below. The gains would accrue to non-Russell Group institutions, many of which are currently in financial difficulty. What is not in doubt is who would lose: the fee increase was a transfer towards the handful of elite institutions for which demand is least elastic, and a reversal would reverse it. Those institutions have the most to lose — and the loudest voice in the debate.
+
+---
+
+## Appendix: enrolment levels
+
+```{r fig-lv, fig.cap="Enrolments at UK HE providers by origin and level, 2003/04–2024/25 (headcount, all modes). Source: HESA."}
+knitr::include_graphics("fig_levels.png")
+```
+
+
+## Report, code and data
+
+* The full write-up, with the counterfactual formulas and a robustness appendix (four designs, event-study timing check): [report.pdf](report.pdf)
+* Replication: [eufees_analysis.Rmd](analysis/eufees_analysis.Rmd) reproduces every figure and table in the report from two small CSV files — [students_by_provider_level_origin.csv](analysis/data/students_by_provider_level_origin.csv) (enrolments by provider × year × level × origin, 2003/04–2024/25) and [avg_fee_by_provider_level_group.csv](analysis/data/avg_fee_by_provider_level_group.csv) (fee income per full-time student by provider × level × domicile group, 2016/17–2024/25). Rendered version: [eufees_analysis.html](analysis/eufees_analysis.html).
+* Source: HESA open data (Table 1, student enrolments by provider; Finance Table 6, tuition-fee income by provider) and the HESA *Students in Higher Education* archive for 2003/04–2013/14. Fees are in sterling throughout.

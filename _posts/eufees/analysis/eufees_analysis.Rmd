@@ -1,0 +1,202 @@
+---
+title: "Are lower fees for EU students really a cost?"
+subtitle: "Replication code and data for the figures and tables in the report"
+author: "Ralf Martin"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+output:
+  html_document:
+    code_folding: hide
+    toc: true
+    toc_float: true
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, fig.width = 10, fig.height = 5.5,
+                      fig.path = "figs/", dev = "png", dpi = 150)
+suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(readr); library(stringr); library(ggplot2); library(scales) })
+theme_set(theme_minimal(base_size = 12) + theme(legend.position = "bottom", plot.title.position = "plot"))
+origin_cols <- c(UK = "#1b5e8c", EU = "#e08a1e", `Non-EU` = "#2e8b57")
+group_cols  <- c("Russell Group" = "#1b5e8c", "Other providers" = "#e08a1e")
+lvl_lab <- as_labeller(c(UG = "Undergraduate", PG = "Postgraduate"))
+```
+
+# Data
+
+Two files, both derived from HESA open data (the full pipeline that builds them from the raw HESA
+downloads is in the `student_elasticity` repository):
+
+* `data/students_by_provider_level_origin.csv` — headcount enrolments by HE provider × academic year ×
+  level (UG / PG) × origin (UK / EU / Non-EU / Unknown), 2003/04–2024/25. From HESA Table 1
+  (2014/15 on) and the HESA *Students in Higher Education* archive volumes (2003/04–2013/14).
+  Origin is domicile to 2021/22 and permanent address from 2022/23.
+* `data/avg_fee_by_provider_level_group.csv` — tuition-fee income from full-time students (HESA Finance
+  Table 6) divided by full-time headcount (Table 1), by provider × level × domicile group
+  (UK / EU / Non-EU / pooled Non-UK), 2016/17–2024/25. The EU / Non-EU split exists for all providers
+  to 2021/22; from 2022/23 most providers report only the pooled Non-UK figure.
+
+```{r data}
+panel <- read_csv("data/students_by_provider_level_origin.csv", show_col_types = FALSE, col_types = cols(ukprn = "c")) |>
+  mutate(origin = factor(origin, levels = c("UK", "EU", "Non-EU", "Unknown")), level = factor(level, levels = c("UG", "PG")))
+fees  <- read_csv("data/avg_fee_by_provider_level_group.csv", show_col_types = FALSE, col_types = cols(ukprn = "c"))
+
+russell <- c("University of Birmingham", "University of Bristol", "University of Cambridge", "Cardiff University",
+             "University of Durham", "University of Edinburgh", "University of Exeter", "University of Glasgow",
+             "Imperial College", "King's College London", "University of Leeds", "University of Liverpool",
+             "London School of Economics", "University of Manchester", "Newcastle University", "University of Nottingham",
+             "University of Oxford", "Queen Mary University of London", "Queen's University Belfast", "University of Sheffield",
+             "University of Southampton", "University College London", "University of Warwick", "University of York")
+rg_ukprn <- panel |> distinct(ukprn, provider) |>
+  filter(str_detect(provider, paste(russell, collapse = "|")), !str_detect(provider, "Trinity|Newcastle College|Metropolitan")) |> pull(ukprn)
+grp <- function(u) if_else(u %in% rg_ukprn, "Russell Group", "Other providers")
+cat(length(rg_ukprn), "Russell Group providers matched;", n_distinct(panel$ukprn), "providers in total.\n")
+```
+
+# Figure 1. Index of enrolments, 2003/04 = 100
+
+```{r fig1}
+breaks_df <- tibble(x = c(2007, 2014, 2022) - 0.5, lab = c("writing-up students\nexcluded from 2007/08", "open-data series\nstarts 2014/15", "new HESA data\nmodel 2022/23"))
+nat <- panel |> filter(origin != "Unknown") |> group_by(year_start, level, origin) |> summarise(n = sum(n, na.rm = TRUE), .groups = "drop") |>
+  group_by(level, origin) |> mutate(idx = 100 * n / n[year_start == min(year_start)]) |> ungroup()
+ggplot(nat, aes(year_start, idx, colour = origin, linetype = level)) + geom_line(linewidth = 1) +
+  geom_vline(data = breaks_df, aes(xintercept = x), linetype = "dashed", colour = "grey55", inherit.aes = FALSE) +
+  geom_text(data = breaks_df, aes(x = x, y = Inf, label = lab), vjust = 1.2, hjust = -0.05, size = 3, colour = "grey40", lineheight = 0.9, inherit.aes = FALSE) +
+  scale_colour_manual(values = origin_cols) + scale_y_log10() +
+  labs(x = NULL, y = "Index, 2003/04 = 100 (log scale)", colour = NULL, linetype = NULL)
+```
+
+# Figure 2. EU minus non-EU change in log enrolments by provider, 2014/15 → 2024/25
+
+```{r fig2}
+dd <- panel |> filter(year_start %in% c(2014, 2024), origin %in% c("EU", "Non-EU")) |>
+  select(ukprn, provider, level, origin, year_start, n) |> pivot_wider(names_from = c(origin, year_start), values_from = n) |>
+  filter(EU_2014 >= 50, `Non-EU_2014` >= 50, EU_2024 > 0, `Non-EU_2024` > 0) |>
+  mutate(d_eu = log(EU_2024) - log(EU_2014), d_noneu = log(`Non-EU_2024`) - log(`Non-EU_2014`), dd = d_eu - d_noneu, group = grp(ukprn))
+ggplot(dd, aes(dd, fill = group, colour = group)) + geom_density(alpha = .3, adjust = 1.2) + geom_vline(xintercept = 0, colour = "grey50") +
+  geom_vline(data = dd |> group_by(level, group) |> summarise(m = median(dd), .groups = "drop"), aes(xintercept = m, colour = group), linetype = "dashed", show.legend = FALSE) +
+  facet_wrap(~ level, labeller = lvl_lab) + scale_fill_manual(values = group_cols, aesthetics = c("fill", "colour")) +
+  labs(x = expression(Delta*ln~S[EU] - Delta*ln~S["non-EU"]~"(2014/15 → 2024/25)"), y = "Density", fill = NULL, colour = NULL)
+dd |> group_by(level, group) |> summarise(providers = n(), mean_dd = mean(dd), median_dd = median(dd), mean_d_eu = mean(d_eu), mean_d_noneu = mean(d_noneu), .groups = "drop") |>
+  mutate(across(where(is.numeric) & !providers, ~ round(.x, 2)))
+```
+
+# Elasticities, 2016/17 → 2024/25 (Table 1, Figure 3)
+
+$$\varepsilon_{i\ell}=\frac{\Delta\ln S^{EU}_{i\ell}-\Delta\ln S^{\text{non-EU}}_{i\ell}}{\Delta\ln F^{EU}_{i\ell}-\Delta\ln F^{\text{non-EU}}_{i\ell}},\qquad
+\Delta\ln F^{EU}_{i\ell}-\Delta\ln F^{\text{non-EU}}_{i\ell}=\ln\bar F^{\text{non-EU}}_{i\ell,2016}-\ln\bar F^{EU}_{i\ell,2016}.$$
+
+```{r elasticities}
+fee_w <- fees |> filter(year_start %in% c(2016, 2024), group %in% c("UK", "EU", "Non-EU", "Non-UK")) |>
+  transmute(ukprn, level, key = paste0("F_", group, "_", year_start), avg_fee) |> pivot_wider(names_from = key, values_from = avg_fee)
+w <- panel |> filter(year_start %in% c(2016, 2024), origin %in% c("UK", "EU", "Non-EU")) |>
+  select(ukprn, provider, level, origin, year_start, n) |> pivot_wider(names_from = c(origin, year_start), values_from = n) |>
+  inner_join(fee_w, by = c("ukprn", "level")) |> mutate(group = grp(ukprn))
+
+des1 <- w |> filter(EU_2016 >= 50, `Non-EU_2016` >= 50, EU_2024 > 0, `Non-EU_2024` > 0, !is.na(F_EU_2016), !is.na(`F_Non-EU_2016`), !is.na(`F_Non-UK_2024`)) |>
+  mutate(ddS = (log(EU_2024) - log(EU_2016)) - (log(`Non-EU_2024`) - log(`Non-EU_2016`)),
+         ddP = (log(`F_Non-UK_2024`) - log(F_EU_2016)) - (log(`F_Non-UK_2024`) - log(`F_Non-EU_2016`)),
+         S_cf = EU_2016 * `Non-EU_2024` / `Non-EU_2016`, design = "(1) vs non-EU students")
+
+# Table 1 (all cells) and the elasticity sample (price DD >= 0.2)
+des1 |> group_by(level, group) |>
+  summarise(providers = n(), `ΔlnS DD` = mean(ddS), `ΔlnP DD` = mean(ddP), `ratio of means ε` = mean(ddS) / mean(ddP), .groups = "drop") |>
+  left_join(des1 |> filter(ddP >= 0.2) |> mutate(el = ddS / ddP) |> group_by(level, group) |>
+              summarise(`median ε` = median(el), p25 = quantile(el, .25), p75 = quantile(el, .75), .groups = "drop"), by = c("level", "group")) |>
+  mutate(across(where(is.numeric) & !providers, ~ round(.x, 2)))
+```
+
+```{r fig3}
+el <- des1 |> filter(ddP >= 0.2) |> mutate(elast = ddS / ddP)
+ggplot(el, aes(elast, fill = group, colour = group)) + geom_density(alpha = .3, adjust = 1.2) +
+  geom_vline(xintercept = 0, colour = "grey50") + geom_vline(xintercept = -1, colour = "red", linewidth = .8) +
+  geom_vline(data = el |> group_by(level, group) |> summarise(m = median(elast), .groups = "drop"), aes(xintercept = m, colour = group), linetype = "dashed", show.legend = FALSE) +
+  facet_wrap(~ level, labeller = lvl_lab) + coord_cartesian(xlim = c(-6, 2)) + scale_fill_manual(values = group_cols, aesthetics = c("fill", "colour")) +
+  labs(x = expression(epsilon[i*l] == (Delta*ln~S[EU] - Delta*ln~S["non-EU"]) / (Delta*ln~F[EU] - Delta*ln~F["non-EU"])), y = "Density", fill = NULL, colour = NULL)
+```
+
+# Counterfactual: EU students on the home fee (Table 2)
+
+$$R^{\text{now}}_{i\ell}=\bar F^{\text{non-UK}}_{i\ell,2024}\,S^{EU}_{i\ell,2024},\qquad
+S^{cf}_{i\ell}=S^{EU}_{i\ell,2016}\,\frac{S^{\text{non-EU}}_{i\ell,2024}}{S^{\text{non-EU}}_{i\ell,2016}},\qquad
+R^{cf}_{i\ell}=\bar F^{UK}_{i\ell,2024}\,S^{cf}_{i\ell}.$$
+
+```{r cf}
+sum_rev <- function(d) d |> summarise(providers = n(), `EU students now` = sum(EU_2024), `EU students, cf` = sum(S_cf),
+                                      `EU fee income now (£m)` = sum(rev_now) / 1e6, `cf income (£m)` = sum(rev_cf) / 1e6,
+                                      `change (%)` = 100 * (sum(rev_cf) / sum(rev_now) - 1), .groups = "drop")
+fmt_rev <- function(d) d |> mutate(across(c(`EU students now`, `EU students, cf`), ~ round(.x, -1)), across(contains("£m"), ~ round(.x, 0)), `change (%)` = round(`change (%)`))
+cf1 <- el |> filter(!is.na(F_UK_2024)) |> mutate(rev_now = `F_Non-UK_2024` * EU_2024, rev_cf = F_UK_2024 * S_cf)
+bind_rows(cf1 |> group_by(level, group) |> sum_rev(), cf1 |> mutate(level = "All", group = "All") |> group_by(level, group) |> sum_rev()) |> fmt_rev()
+```
+
+# Appendix
+
+## Figure 4. Enrolment levels
+
+```{r fig4}
+nat_lvl <- panel |> filter(origin != "Unknown") |> group_by(year_start, level, origin) |> summarise(n = sum(n, na.rm = TRUE), .groups = "drop")
+ggplot(nat_lvl, aes(year_start, n, colour = origin)) + geom_line(linewidth = 1) + geom_point(size = 1.4) + facet_wrap(~ level, labeller = lvl_lab) +
+  geom_vline(data = breaks_df, aes(xintercept = x), linetype = "dashed", colour = "grey55", inherit.aes = FALSE) +
+  scale_colour_manual(values = origin_cols) + scale_y_continuous(labels = label_number(scale = 1e-3, suffix = "k")) + labs(x = NULL, y = "Enrolments", colour = NULL)
+```
+
+## Table A1. Elasticities under four designs
+
+```{r designs}
+des2 <- w |> filter(EU_2016 >= 50, UK_2016 >= 50, EU_2024 > 0, !is.na(F_EU_2016), !is.na(F_UK_2016), !is.na(F_UK_2024), !is.na(`F_Non-UK_2024`)) |>
+  mutate(ddS = (log(EU_2024) - log(EU_2016)) - (log(UK_2024) - log(UK_2016)),
+         ddP = (log(`F_Non-UK_2024`) - log(F_EU_2016)) - (log(F_UK_2024) - log(F_UK_2016)), S_cf = EU_2016 * UK_2024 / UK_2016, design = "(2) vs UK students")
+trend_design <- function(y0, y1, lab) {
+  tr <- panel |> filter(origin == "EU", year_start >= y0, year_start <= y1, n > 0) |> group_by(ukprn, level) |> filter(n() == y1 - y0 + 1, min(n) >= 30) |>
+    summarise(slope = coef(lm(log(n) ~ year_start))[2], fit2024 = predict(lm(log(n) ~ year_start), newdata = data.frame(year_start = 2024)), .groups = "drop")
+  w |> filter(EU_2024 > 0, !is.na(F_EU_2016), !is.na(`F_Non-UK_2024`)) |> inner_join(tr, by = c("ukprn", "level")) |>
+    mutate(ddS = log(EU_2024) - fit2024, ddP = log(`F_Non-UK_2024`) - log(F_EU_2016), S_cf = exp(fit2024), design = lab)
+}
+rob <- bind_rows(des1, des2, trend_design(2015, 2020, "(3) vs own trend 2015/16–2020/21"), trend_design(2014, 2019, "(4) vs own trend 2014/15–2019/20")) |>
+  filter(ddP >= 0.2) |> mutate(el = ddS / ddP)
+rob |> group_by(design, level, group) |>
+  summarise(providers = n(), `ratio of means ε` = mean(ddS) / mean(ddP), `median ε` = median(el), p25 = quantile(el, .25), p75 = quantile(el, .75), .groups = "drop") |>
+  mutate(across(where(is.numeric) & !providers, ~ round(.x, 2))) |> arrange(design, level, desc(group))
+```
+
+## Table A2. Revenue counterfactual under each design
+
+```{r revrob}
+rev <- rob |> filter(!is.na(F_UK_2024)) |> mutate(rev_now = `F_Non-UK_2024` * EU_2024, rev_cf = F_UK_2024 * S_cf)
+bind_rows(rev |> group_by(design, level, group) |> sum_rev(), rev |> mutate(level = "All", group = "All") |> group_by(design, level, group) |> sum_rev()) |>
+  fmt_rev() |> arrange(design, level != "All", level, desc(group))
+```
+
+## Figure 5. Timing: EU enrolments relative to the control group
+
+```{r fig5, fig.height=6}
+ev <- panel |> filter(year_start >= 2015, origin %in% c("UK", "EU", "Non-EU")) |> mutate(group = grp(ukprn)) |>
+  group_by(year_start, level, group, origin) |> summarise(n = sum(n), .groups = "drop") |>
+  group_by(level, group, origin) |> mutate(l = log(n) - log(n[year_start == 2020])) |> ungroup() |> select(-n) |>
+  pivot_wider(names_from = origin, values_from = l) |> transmute(year_start, level, group, `EU vs non-EU` = EU - `Non-EU`, `EU vs UK` = EU - UK) |>
+  pivot_longer(c(`EU vs non-EU`, `EU vs UK`), names_to = "control", values_to = "gap")
+ggplot(ev, aes(year_start, gap, colour = group, linetype = control)) + geom_hline(yintercept = 0, colour = "grey50") +
+  annotate("rect", xmin = 2019.5, xmax = 2021.5, ymin = -Inf, ymax = Inf, alpha = .08, fill = "grey30") +
+  geom_vline(xintercept = 2020.5, linetype = "dashed", colour = "red") + geom_line(linewidth = 1) + geom_point() +
+  facet_wrap(~ level, labeller = lvl_lab) + scale_colour_manual(values = group_cols) + scale_x_continuous(breaks = 2015:2024) +
+  labs(x = NULL, y = "Log change since 2020/21: EU minus control", colour = NULL, linetype = NULL)
+```
+
+## Figure 6. Enrolments by origin and group, index 2016/17 = 100
+
+```{r fig6, fig.height=7}
+idx_g <- panel |> filter(year_start >= 2014, origin %in% c("UK", "EU", "Non-EU")) |> mutate(group = grp(ukprn)) |>
+  group_by(year_start, level, group, origin) |> summarise(n = sum(n), .groups = "drop") |>
+  group_by(level, group, origin) |> mutate(idx = 100 * n / n[year_start == 2016]) |> ungroup()
+ggplot(idx_g, aes(year_start, idx, colour = origin)) + geom_line(linewidth = 1) + geom_point(size = 1.3) +
+  geom_hline(yintercept = 100, colour = "grey60") + geom_vline(xintercept = 2020.5, linetype = "dashed", colour = "red") +
+  facet_grid(level ~ group, labeller = labeller(level = c(UG = "Undergraduate", PG = "Postgraduate"))) +
+  scale_colour_manual(values = origin_cols) + scale_y_log10(breaks = c(50, 75, 100, 150, 200, 300)) + scale_x_continuous(breaks = seq(2014, 2024, 2)) +
+  labs(x = NULL, y = "Index, 2016/17 = 100 (log scale)", colour = NULL)
+```
+
+# Session info
+
+```{r}
+sessionInfo()
+```

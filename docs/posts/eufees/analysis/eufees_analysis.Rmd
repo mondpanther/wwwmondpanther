@@ -75,7 +75,7 @@ dd <- panel |> filter(year_start %in% c(2014, 2024), origin %in% c("EU", "Non-EU
 ggplot(dd, aes(dd, fill = group, colour = group)) + geom_density(alpha = .3, adjust = 1.2) + geom_vline(xintercept = 0, colour = "grey50") +
   geom_vline(data = dd |> group_by(level, group) |> summarise(m = median(dd), .groups = "drop"), aes(xintercept = m, colour = group), linetype = "dashed", show.legend = FALSE) +
   facet_wrap(~ level, labeller = lvl_lab) + scale_fill_manual(values = group_cols, aesthetics = c("fill", "colour")) +
-  labs(x = expression(Delta*ln~S[EU] - Delta*ln~S["non-EU"]~"(2014/15 → 2024/25)"), y = "Density", fill = NULL, colour = NULL)
+  labs(x = expression(Delta*ln~S[EU] - Delta*ln~S["non-EU"]~"(2014/15 to 2024/25)"), y = "Density", fill = NULL, colour = NULL)
 dd |> group_by(level, group) |> summarise(providers = n(), mean_dd = mean(dd), median_dd = median(dd), mean_d_eu = mean(d_eu), mean_d_noneu = mean(d_noneu), .groups = "drop") |>
   mutate(across(where(is.numeric) & !providers, ~ round(.x, 2)))
 ```
@@ -99,9 +99,9 @@ des1 <- w |> filter(EU_2016 >= 50, `Non-EU_2016` >= 50, EU_2024 > 0, `Non-EU_202
 
 # Table 1 (all cells) and the elasticity sample (price DD >= 0.2)
 des1 |> group_by(level, group) |>
-  summarise(providers = n(), `ΔlnS DD` = mean(ddS), `ΔlnP DD` = mean(ddP), `ratio of means ε` = mean(ddS) / mean(ddP), .groups = "drop") |>
+  summarise(providers = n(), `dlnS DD` = mean(ddS), `dlnP DD` = mean(ddP), `ratio of means` = mean(ddS) / mean(ddP), .groups = "drop") |>
   left_join(des1 |> filter(ddP >= 0.2) |> mutate(el = ddS / ddP) |> group_by(level, group) |>
-              summarise(`median ε` = median(el), p25 = quantile(el, .25), p75 = quantile(el, .75), .groups = "drop"), by = c("level", "group")) |>
+              summarise(`median elasticity` = median(el), p25 = quantile(el, .25), p75 = quantile(el, .75), .groups = "drop"), by = c("level", "group")) |>
   mutate(across(where(is.numeric) & !providers, ~ round(.x, 2)))
 ```
 
@@ -122,9 +122,9 @@ R^{cf}_{i\ell}=\bar F^{UK}_{i\ell,2024}\,S^{cf}_{i\ell}.$$
 
 ```{r cf}
 sum_rev <- function(d) d |> summarise(providers = n(), `EU students now` = sum(EU_2024), `EU students, cf` = sum(S_cf),
-                                      `EU fee income now (£m)` = sum(rev_now) / 1e6, `cf income (£m)` = sum(rev_cf) / 1e6,
+                                      `EU fee income now (GBP m)` = sum(rev_now) / 1e6, `cf income (GBP m)` = sum(rev_cf) / 1e6,
                                       `change (%)` = 100 * (sum(rev_cf) / sum(rev_now) - 1), .groups = "drop")
-fmt_rev <- function(d) d |> mutate(across(c(`EU students now`, `EU students, cf`), ~ round(.x, -1)), across(contains("£m"), ~ round(.x, 0)), `change (%)` = round(`change (%)`))
+fmt_rev <- function(d) d |> mutate(across(c(`EU students now`, `EU students, cf`), ~ round(.x, -1)), across(contains("GBP m"), ~ round(.x, 0)), `change (%)` = round(`change (%)`))
 cf1 <- el |> filter(!is.na(F_UK_2024)) |> mutate(rev_now = `F_Non-UK_2024` * EU_2024, rev_cf = F_UK_2024 * S_cf)
 bind_rows(cf1 |> group_by(level, group) |> sum_rev(), cf1 |> mutate(level = "All", group = "All") |> group_by(level, group) |> sum_rev()) |> fmt_rev()
 ```
@@ -152,10 +152,10 @@ trend_design <- function(y0, y1, lab) {
   w |> filter(EU_2024 > 0, !is.na(F_EU_2016), !is.na(`F_Non-UK_2024`)) |> inner_join(tr, by = c("ukprn", "level")) |>
     mutate(ddS = log(EU_2024) - fit2024, ddP = log(`F_Non-UK_2024`) - log(F_EU_2016), S_cf = exp(fit2024), design = lab)
 }
-rob <- bind_rows(des1, des2, trend_design(2015, 2020, "(3) vs own trend 2015/16–2020/21"), trend_design(2014, 2019, "(4) vs own trend 2014/15–2019/20")) |>
+rob <- bind_rows(des1, des2, trend_design(2015, 2020, "(3) vs own trend 2015/16-2020/21"), trend_design(2014, 2019, "(4) vs own trend 2014/15-2019/20")) |>
   filter(ddP >= 0.2) |> mutate(el = ddS / ddP)
 rob |> group_by(design, level, group) |>
-  summarise(providers = n(), `ratio of means ε` = mean(ddS) / mean(ddP), `median ε` = median(el), p25 = quantile(el, .25), p75 = quantile(el, .75), .groups = "drop") |>
+  summarise(providers = n(), `ratio of means` = mean(ddS) / mean(ddP), `median elasticity` = median(el), p25 = quantile(el, .25), p75 = quantile(el, .75), .groups = "drop") |>
   mutate(across(where(is.numeric) & !providers, ~ round(.x, 2))) |> arrange(design, level, desc(group))
 ```
 

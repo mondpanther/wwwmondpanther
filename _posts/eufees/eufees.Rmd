@@ -47,7 +47,7 @@ Non-EU students at the same university are the natural comparison group. They fa
 
 The chart below shows the distribution of those elasticities, separately for the 24 Russell Group universities and for everyone else. The red line marks an elasticity of −1, the point at which a price cut exactly pays for itself.
 
-```{r fig-el, fig.cap="Provider-level price elasticities of EU demand, 2016/17→2024/25. Each observation is a university × level (undergraduate or postgraduate); dashed lines are group medians, the red line marks unit elasticity. Source: HESA Tables 1, 6; author's calculations."}
+```{r fig-el, fig.cap="Provider-level price elasticities of EU demand, 2016/17 to 2024/25. Each observation is a university-by-level cell (undergraduate or postgraduate); dashed lines are group medians, the red line marks unit elasticity. Source: HESA Tables 1, 6; author's calculations."}
 knitr::include_graphics("fig_elasticities.png")
 ```
 
@@ -88,7 +88,7 @@ None of this changes the central point. The numbers being quoted as the cost of 
 
 ## Appendix: enrolment levels
 
-```{r fig-lv, fig.cap="Enrolments at UK HE providers by origin and level, 2003/04–2024/25 (headcount, all modes). Source: HESA."}
+```{r fig-lv, fig.cap="Enrolments at UK HE providers by origin and level, 2003/04 to 2024/25 (headcount, all modes). Source: HESA."}
 knitr::include_graphics("fig_levels.png")
 ```
 

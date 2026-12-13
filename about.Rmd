@@ -25,7 +25,7 @@ knitr::include_graphics("round.png")
 
 I am a Professor of Economics at [Imperial College Business School](https://www.imperial.ac.uk/people/r.martin), London (Europe). I am also an Associate with Growth Programme at the [Centre for Economic Performance](http://cep.lse.ac.uk/_new/staff/person.asp?id=739) at the London School of Economics.
 
-I am the Principal Investigator of the [Productive & Inclusive Netzero Project (PRINZ, funded by the ESRC)](https://www.prinzproject.io/)
+From 2022 to 2025 I was the Principal Investigator of the [Productive & Inclusive Netzero Project (PRINZ, funded by the ESRC)](https://www.prinzproject.io/).
 
 From 2023 to 2026 I helped to shape the Private Markets unit of the [World Bank Research Department](https://www.worldbank.org/en/research) as Principal Economist for Sustainability and Climate Change, based in the World Bank office in Paris.
 

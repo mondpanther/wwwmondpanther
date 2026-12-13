@@ -1,0 +1,32 @@
+---
+title: "GAIISia is now in 3D"
+description: |
+  Fly through six million firm innovations: the GAIIS innovation atlas now has a 3D view.
+author:
+  - name: Ralf Martin
+    url: https://mondpanther.github.io/wwwmondpanther/
+date: 2026-12-13
+output:
+  distill::distill_article:
+    self_contained: false
+categories:
+  - Innovation
+  - AI
+preview: gaiisia_spin_preview.gif
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+```
+
+The GAIISia atlas, our interactive map of the innovations in the Global AI Innovation Survey (GAIIS), now comes in 3D.
+
+<video src="gaiisia_spin.mp4" poster="gaiisia_spin_preview.gif" autoplay loop muted playsinline controls style="width:100%; max-width:560px; display:block; margin:auto;"></video>
+
+Each dot is one of nearly six million innovations reported by about 520,000 firms in 40 countries, placed by the meaning of its description: innovations that are similar sit close together. In 2D the map is a flat picture. In 3D you can rotate it, zoom in and see how themes such as energy, logistics, software or construction relate to each other, with the clusters separating out much more clearly.
+
+**[Open GAIISia in 3D](https://waibs.org/GAIISia/#d=3)**
+
+Drag to rotate, scroll to zoom, click a point or a firm to see its details. The cloud turns slowly when idle, which helps the structure stand out. You can colour it by theme, by whether an innovation is green, by its labour effect (augmenting or saving) or by firm innovation score, and search for any word or firm. Your view is saved in the web address, so you can share a link to exactly what you are looking at. The 2D view is still there, via the 2D/3D switch.
+
+GAIISia is part of the [WAIBS](https://waibs.org) project. The data behind it comes from the paper by Prashant Garg, Peter John Lambert, Ralf Martin and Denis Medvedev, [Measuring the Prevalence and Direction of Innovation: A Pilot Approach using LLMs](https://cep.lse.ac.uk/_NEW/PUBLICATIONS/abstract.asp?index=12572). Innovation descriptions are LLM-generated survey responses and can contain errors.

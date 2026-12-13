@@ -1,0 +1,69 @@
+---
+title: "transelastic: firm-specific factor price elasticities from a translog production function"
+description: |
+  A new R package implements a structural firm-level production function estimator that recovers,
+  for every firm, how much its demand for each input responds to the prices of all the others —
+  together with its markup — from an ordinary firm panel. Try it in the browser.
+author:
+  - name: Ralf Martin
+    url: https://mondpanther.github.io/wwwmondpanther/
+date: 2026-12-13
+output:
+  distill::distill_article:
+    self_contained: false
+categories:
+  - Energy
+  - Productivity
+  - Methods
+  - R
+preview: transelastic_logo.png
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, out.width = "100%")
+```
+
+How many jobs does a firm shed when its energy bill doubles? How much does it substitute away from materials when tariffs raise their price, or from workers when the minimum wage rises? These are questions about **factor price elasticities**, and the honest answer is that they differ enormously across firms. Two firms with the same energy share can respond very differently depending on their market power and on how easily they can substitute between inputs. Yet most of what we know comes from sector- or country-level estimates, and most firm-level production function methods are built to recover output elasticities and productivity, not the cross-price responses that policy questions turn on.
+
+**[transelastic](https://mondpanther.github.io/transelastic/)** is a new R package that estimates these elasticities **firm by firm**. It implements the estimator behind a paper with Costanza Tomaselli on energy prices and jobs in the UK, but it is written for any set of inputs and any labels.
+
+### What it does
+
+The technology is a translog production function in a set of variable inputs (by default labour, energy and materials) and one quasi-fixed input (capital). The twist is in the estimation. Instead of estimating output elasticities and productivity with a proxy and then backing out elasticities, the firm's own first-order conditions are substituted into the estimating equation *before* estimation. Used once, they replace the first-order coefficients by the revenue shares we observe; used again, they remove the firm-specific markup. What is left is a regression of the log quasi-fixed input on observed transformations of revenue, shares and log inputs, with only the curvature of the technology left to estimate — a handful of parameters per sector, no proxy for productivity, no first stage. Productivity is allowed to follow an AR(1), so lagged variables serve as instruments in a two-step GMM.
+
+The same first-order conditions then give, for every firm-year, the markup over marginal cost and the full matrix of own- and cross-price elasticities of the variable inputs. Returns to scale cancel out of the elasticities, so nothing has to be assumed about them.
+
+Because firms in a simulated panel solve exactly the same first-order conditions, the estimator can be checked against a known truth. The figure shows a single estimation on a synthetic panel of 400 firms: estimated against true firm-level elasticities of labour to the energy price, and estimated against true markups.
+
+```{r figtruth, fig.cap="Firm-level estimates against the truth on a simulated panel. Left: cross-price elasticity of labour demand to the energy price for every firm-year; right: markup over marginal cost. Red line: 45 degrees."}
+knitr::include_graphics("fig_truth.png")
+```
+
+### Any inputs, your own labels
+
+The package is not tied to energy. The inputs are a character vector of labels; add services, split energy into electricity and fuels, or use whatever a dataset records, and one quasi-fixed input:
+
+```r
+remotes::install_github("mondpanther/transelastic")
+library(transelastic)
+
+# a technology with known curvature and a simulated panel with known elasticities
+tl    <- translog_tech_ces(c(L = .30, E = .04, M = .44, K = .22), rho_ces = -0.3)
+panel <- simulate_translog_panel(N = 300, years = 2015:2022, tl = tl)
+
+fit <- translog_gmm(panel)                # inputs L, E, M with K quasi-fixed
+fit$A                                      # curvature of the technology
+head(fit$data$rho_LE_hat)                  # firm-level elasticities
+```
+
+With your own data it is one row per firm-year with revenue, the quantity of each input and the bill of each variable input. A lasso-type GMM lets the data decide, sector by sector, which curvature terms it supports, and shrinks the rest towards Cobb–Douglas.
+
+### Try it in the browser
+
+The package website has an interactive **[Monte Carlo lab](https://mondpanther.github.io/transelastic/montecarlo.html)** that runs entirely in your browser (via webR): choose the inputs and their labels, the curvature of the technology, how dispersed markups and prices are across firms, the number of firms and years — and watch how well the estimator recovers the curvature, the markups and the firm-level elasticities. No installation needed.
+
+### Why it matters
+
+In the application that motivated all this — the 2022 energy price shock and the support schemes that followed in the UK — the firm-level elasticities turn out to vary considerably even within narrowly defined sectors, and the firms with the largest energy bills are often not the ones with the largest employment response. That has direct implications for how support should be targeted; the paper is forthcoming. But the same tool applies wherever one input's price moves and we want to know who adjusts, and by how much: minimum wages and automation, tariffs on intermediate inputs, carbon pricing and fuel switching, or — as in a project we are starting — the substitutability of foreign-born and domestic workers.
+
+Comments, bug reports and pull requests are welcome on [GitHub](https://github.com/mondpanther/transelastic).

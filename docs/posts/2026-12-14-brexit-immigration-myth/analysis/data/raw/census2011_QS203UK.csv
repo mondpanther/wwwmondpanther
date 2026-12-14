@@ -1,0 +1,813 @@
+"GEOGRAPHY_CODE","GEOGRAPHY_NAME","CELL","OBS_VALUE"
+"E06000005","Darlington","0",105564
+"E06000005","Darlington","2",100025
+"E06000047","County Durham","0",513242
+"E06000047","County Durham","2",496579
+"E06000001","Hartlepool","0",92028
+"E06000001","Hartlepool","2",89469
+"E06000002","Middlesbrough","0",138412
+"E06000002","Middlesbrough","2",127042
+"E06000057","Northumberland","0",316028
+"E06000057","Northumberland","2",307103
+"E06000003","Redcar and Cleveland","0",135177
+"E06000003","Redcar and Cleveland","2",132158
+"E06000004","Stockton-on-Tees","0",191610
+"E06000004","Stockton-on-Tees","2",182769
+"E08000037","Gateshead","0",200214
+"E08000037","Gateshead","2",190351
+"E08000021","Newcastle upon Tyne","0",280177
+"E08000021","Newcastle upon Tyne","2",242598
+"E08000022","North Tyneside","0",200801
+"E08000022","North Tyneside","2",192855
+"E08000023","South Tyneside","0",148127
+"E08000023","South Tyneside","2",143163
+"E08000024","Sunderland","0",275506
+"E08000024","Sunderland","2",264201
+"E06000008","Blackburn with Darwen","0",147489
+"E06000008","Blackburn with Darwen","2",125695
+"E06000009","Blackpool","0",142065
+"E06000009","Blackpool","2",134362
+"E06000049","Cheshire East","0",370127
+"E06000049","Cheshire East","2",349833
+"E06000050","Cheshire West and Chester","0",329608
+"E06000050","Cheshire West and Chester","2",313621
+"E06000006","Halton","0",125746
+"E06000006","Halton","2",122361
+"E06000007","Warrington","0",202228
+"E06000007","Warrington","2",190719
+"E07000026","Allerdale","0",96422
+"E07000026","Allerdale","2",93845
+"E07000027","Barrow-in-Furness","0",69087
+"E07000027","Barrow-in-Furness","2",67073
+"E07000028","Carlisle","0",107524
+"E07000028","Carlisle","2",102253
+"E07000029","Copeland","0",70603
+"E07000029","Copeland","2",68577
+"E07000030","Eden","0",52564
+"E07000030","Eden","2",50767
+"E07000031","South Lakeland","0",103658
+"E07000031","South Lakeland","2",98649
+"E08000001","Bolton","0",276786
+"E08000001","Bolton","2",245562
+"E08000002","Bury","0",185060
+"E08000002","Bury","2",168945
+"E08000003","Manchester","0",503127
+"E08000003","Manchester","2",376066
+"E08000004","Oldham","0",224897
+"E08000004","Oldham","2",198396
+"E08000005","Rochdale","0",211699
+"E08000005","Rochdale","2",188102
+"E08000006","Salford","0",233933
+"E08000006","Salford","2",206471
+"E08000007","Stockport","0",283275
+"E08000007","Stockport","2",263914
+"E08000008","Tameside","0",219324
+"E08000008","Tameside","2",204054
+"E08000009","Trafford","0",226578
+"E08000009","Trafford","2",201177
+"E08000010","Wigan","0",317849
+"E08000010","Wigan","2",306656
+"E07000117","Burnley","0",87059
+"E07000117","Burnley","2",80325
+"E07000118","Chorley","0",107155
+"E07000118","Chorley","2",103230
+"E07000119","Fylde","0",75757
+"E07000119","Fylde","2",71982
+"E07000120","Hyndburn","0",80734
+"E07000120","Hyndburn","2",74942
+"E07000121","Lancaster","0",138375
+"E07000121","Lancaster","2",128254
+"E07000122","Pendle","0",89452
+"E07000122","Pendle","2",79745
+"E07000123","Preston","0",140202
+"E07000123","Preston","2",121470
+"E07000124","Ribble Valley","0",57132
+"E07000124","Ribble Valley","2",55079
+"E07000125","Rossendale","0",67982
+"E07000125","Rossendale","2",64864
+"E07000126","South Ribble","0",109057
+"E07000126","South Ribble","2",104961
+"E07000127","West Lancashire","0",110685
+"E07000127","West Lancashire","2",106397
+"E07000128","Wyre","0",107749
+"E07000128","Wyre","2",104153
+"E08000011","Knowsley","0",145893
+"E08000011","Knowsley","2",142487
+"E08000012","Liverpool","0",466415
+"E08000012","Liverpool","2",420290
+"E08000014","Sefton","0",273790
+"E08000014","Sefton","2",262234
+"E08000013","St. Helens","0",175308
+"E08000013","St. Helens","2",170581
+"E08000015","Wirral","0",319783
+"E08000015","Wirral","2",306853
+"E06000011","East Riding of Yorkshire","0",334179
+"E06000011","East Riding of Yorkshire","2",321312
+"E06000010","Kingston upon Hull, City of","0",256406
+"E06000010","Kingston upon Hull, City of","2",234585
+"E06000012","North East Lincolnshire","0",159616
+"E06000012","North East Lincolnshire","2",152643
+"E06000013","North Lincolnshire","0",167446
+"E06000013","North Lincolnshire","2",156487
+"E06000014","York","0",198051
+"E06000014","York","2",179823
+"E07000163","Craven","0",55409
+"E07000163","Craven","2",53111
+"E07000164","Hambleton","0",89140
+"E07000164","Hambleton","2",85141
+"E07000165","Harrogate","0",157869
+"E07000165","Harrogate","2",143989
+"E07000166","Richmondshire","0",51965
+"E07000166","Richmondshire","2",47600
+"E07000167","Ryedale","0",51751
+"E07000167","Ryedale","2",49603
+"E07000168","Scarborough","0",108793
+"E07000168","Scarborough","2",103493
+"E07000169","Selby","0",83449
+"E07000169","Selby","2",79930
+"E08000016","Barnsley","0",231221
+"E08000016","Barnsley","2",223418
+"E08000017","Doncaster","0",302402
+"E08000017","Doncaster","2",283733
+"E08000018","Rotherham","0",257280
+"E08000018","Rotherham","2",244133
+"E08000019","Sheffield","0",552698
+"E08000019","Sheffield","2",488176
+"E08000032","Bradford","0",522452
+"E08000032","Bradford","2",432843
+"E08000033","Calderdale","0",203826
+"E08000033","Calderdale","2",188590
+"E08000034","Kirklees","0",422458
+"E08000034","Kirklees","2",376821
+"E08000035","Leeds","0",751485
+"E08000035","Leeds","2",665341
+"E08000036","Wakefield","0",325837
+"E08000036","Wakefield","2",308270
+"E06000015","Derby","0",248752
+"E06000015","Derby","2",214131
+"E06000016","Leicester","0",329839
+"E06000016","Leicester","2",218996
+"E06000018","Nottingham","0",305680
+"E06000018","Nottingham","2",245951
+"E06000017","Rutland","0",37369
+"E06000017","Rutland","2",34972
+"E07000032","Amber Valley","0",122309
+"E07000032","Amber Valley","2",118664
+"E07000033","Bolsover","0",75866
+"E07000033","Bolsover","2",73574
+"E07000034","Chesterfield","0",103788
+"E07000034","Chesterfield","2",99838
+"E07000035","Derbyshire Dales","0",71116
+"E07000035","Derbyshire Dales","2",68787
+"E07000036","Erewash","0",112081
+"E07000036","Erewash","2",108005
+"E07000037","High Peak","0",90892
+"E07000037","High Peak","2",87633
+"E07000038","North East Derbyshire","0",99023
+"E07000038","North East Derbyshire","2",96602
+"E07000039","South Derbyshire","0",94611
+"E07000039","South Derbyshire","2",90941
+"E07000129","Blaby","0",93915
+"E07000129","Blaby","2",87756
+"E07000130","Charnwood","0",166100
+"E07000130","Charnwood","2",148831
+"E07000131","Harborough","0",85382
+"E07000131","Harborough","2",80799
+"E07000132","Hinckley and Bosworth","0",105078
+"E07000132","Hinckley and Bosworth","2",100753
+"E07000133","Melton","0",50376
+"E07000133","Melton","2",47801
+"E07000134","North West Leicestershire","0",93468
+"E07000134","North West Leicestershire","2",89820
+"E07000135","Oadby and Wigston","0",56170
+"E07000135","Oadby and Wigston","2",47700
+"E07000136","Boston","0",64637
+"E07000136","Boston","2",54847
+"E07000137","East Lindsey","0",136401
+"E07000137","East Lindsey","2",131367
+"E07000138","Lincoln","0",93541
+"E07000138","Lincoln","2",84383
+"E07000139","North Kesteven","0",107766
+"E07000139","North Kesteven","2",102182
+"E07000140","South Holland","0",88270
+"E07000140","South Holland","2",79830
+"E07000141","South Kesteven","0",133788
+"E07000141","South Kesteven","2",124669
+"E07000142","West Lindsey","0",89250
+"E07000142","West Lindsey","2",85632
+"E07000150","Corby","0",61255
+"E07000150","Corby","2",53203
+"E07000151","Daventry","0",77843
+"E07000151","Daventry","2",73177
+"E07000152","East Northamptonshire","0",86765
+"E07000152","East Northamptonshire","2",81512
+"E07000153","Kettering","0",93475
+"E07000153","Kettering","2",85551
+"E07000154","Northampton","0",212069
+"E07000154","Northampton","2",177442
+"E07000155","South Northamptonshire","0",85189
+"E07000155","South Northamptonshire","2",80240
+"E07000156","Wellingborough","0",75356
+"E07000156","Wellingborough","2",66007
+"E07000170","Ashfield","0",119497
+"E07000170","Ashfield","2",115917
+"E07000171","Bassetlaw","0",112863
+"E07000171","Bassetlaw","2",107572
+"E07000172","Broxtowe","0",109487
+"E07000172","Broxtowe","2",101055
+"E07000173","Gedling","0",113543
+"E07000173","Gedling","2",107204
+"E07000174","Mansfield","0",104466
+"E07000174","Mansfield","2",98649
+"E07000175","Newark and Sherwood","0",114817
+"E07000175","Newark and Sherwood","2",109167
+"E07000176","Rushcliffe","0",111129
+"E07000176","Rushcliffe","2",103851
+"E06000019","Herefordshire, County of","0",183477
+"E06000019","Herefordshire, County of","2",171229
+"E06000051","Shropshire","0",306129
+"E06000051","Shropshire","2",291742
+"E06000021","Stoke-on-Trent","0",249008
+"E06000021","Stoke-on-Trent","2",228294
+"E06000020","Telford and Wrekin","0",166641
+"E06000020","Telford and Wrekin","2",154504
+"E07000192","Cannock Chase","0",97462
+"E07000192","Cannock Chase","2",95033
+"E07000193","East Staffordshire","0",113583
+"E07000193","East Staffordshire","2",103736
+"E07000194","Lichfield","0",100654
+"E07000194","Lichfield","2",96791
+"E07000195","Newcastle-under-Lyme","0",123871
+"E07000195","Newcastle-under-Lyme","2",117647
+"E07000196","South Staffordshire","0",108131
+"E07000196","South Staffordshire","2",105129
+"E07000197","Stafford","0",130869
+"E07000197","Stafford","2",122914
+"E07000198","Staffordshire Moorlands","0",97106
+"E07000198","Staffordshire Moorlands","2",94874
+"E07000199","Tamworth","0",76813
+"E07000199","Tamworth","2",73977
+"E07000218","North Warwickshire","0",62014
+"E07000218","North Warwickshire","2",60193
+"E07000219","Nuneaton and Bedworth","0",125252
+"E07000219","Nuneaton and Bedworth","2",116764
+"E07000220","Rugby","0",100075
+"E07000220","Rugby","2",88393
+"E07000221","Stratford-on-Avon","0",120485
+"E07000221","Stratford-on-Avon","2",113023
+"E07000222","Warwick","0",137648
+"E07000222","Warwick","2",121745
+"E08000025","Birmingham","0",1073045
+"E08000025","Birmingham","2",834732
+"E08000026","Coventry","0",316960
+"E08000026","Coventry","2",249727
+"E08000027","Dudley","0",312925
+"E08000027","Dudley","2",296308
+"E08000028","Sandwell","0",308063
+"E08000028","Sandwell","2",258993
+"E08000029","Solihull","0",206674
+"E08000029","Solihull","2",191288
+"E08000030","Walsall","0",269323
+"E08000030","Walsall","2",242688
+"E08000031","Wolverhampton","0",249470
+"E08000031","Wolverhampton","2",208582
+"E07000234","Bromsgrove","0",93637
+"E07000234","Bromsgrove","2",89900
+"E07000235","Malvern Hills","0",74631
+"E07000235","Malvern Hills","2",70884
+"E07000236","Redditch","0",84214
+"E07000236","Redditch","2",77516
+"E07000237","Worcester","0",98768
+"E07000237","Worcester","2",90700
+"E07000238","Wychavon","0",116944
+"E07000238","Wychavon","2",110427
+"E07000239","Wyre Forest","0",97975
+"E07000239","Wyre Forest","2",94141
+"E06000055","Bedford","0",157479
+"E06000055","Bedford","2",129755
+"E06000056","Central Bedfordshire","0",254381
+"E06000056","Central Bedfordshire","2",234252
+"E06000032","Luton","0",203201
+"E06000032","Luton","2",140329
+"E06000031","Peterborough","0",183631
+"E06000031","Peterborough","2",145739
+"E06000033","Southend-on-Sea","0",173658
+"E06000033","Southend-on-Sea","2",156536
+"E06000034","Thurrock","0",157705
+"E06000034","Thurrock","2",138829
+"E07000008","Cambridge","0",123867
+"E07000008","Cambridge","2",87486
+"E07000009","East Cambridgeshire","0",83818
+"E07000009","East Cambridgeshire","2",75576
+"E07000010","Fenland","0",95262
+"E07000010","Fenland","2",87053
+"E07000011","Huntingdonshire","0",169508
+"E07000011","Huntingdonshire","2",153206
+"E07000012","South Cambridgeshire","0",148755
+"E07000012","South Cambridgeshire","2",132191
+"E07000066","Basildon","0",174497
+"E07000066","Basildon","2",161938
+"E07000067","Braintree","0",147084
+"E07000067","Braintree","2",138383
+"E07000068","Brentwood","0",73601
+"E07000068","Brentwood","2",67459
+"E07000069","Castle Point","0",88011
+"E07000069","Castle Point","2",84864
+"E07000070","Chelmsford","0",168310
+"E07000070","Chelmsford","2",155461
+"E07000071","Colchester","0",173074
+"E07000071","Colchester","2",153695
+"E07000072","Epping Forest","0",124659
+"E07000072","Epping Forest","2",113309
+"E07000073","Harlow","0",81944
+"E07000073","Harlow","2",72474
+"E07000074","Maldon","0",61629
+"E07000074","Maldon","2",59216
+"E07000075","Rochford","0",83287
+"E07000075","Rochford","2",80272
+"E07000076","Tendring","0",138048
+"E07000076","Tendring","2",132119
+"E07000077","Uttlesford","0",79443
+"E07000077","Uttlesford","2",73622
+"E07000095","Broxbourne","0",93609
+"E07000095","Broxbourne","2",82524
+"E07000096","Dacorum","0",144847
+"E07000096","Dacorum","2",129486
+"E07000242","East Hertfordshire","0",137687
+"E07000242","East Hertfordshire","2",126659
+"E07000098","Hertsmere","0",100031
+"E07000098","Hertsmere","2",83013
+"E07000099","North Hertfordshire","0",127114
+"E07000099","North Hertfordshire","2",114162
+"E07000240","St Albans","0",140664
+"E07000240","St Albans","2",121715
+"E07000243","Stevenage","0",83957
+"E07000243","Stevenage","2",74073
+"E07000102","Three Rivers","0",87317
+"E07000102","Three Rivers","2",75217
+"E07000103","Watford","0",90301
+"E07000103","Watford","2",67993
+"E07000241","Welwyn Hatfield","0",110535
+"E07000241","Welwyn Hatfield","2",91537
+"E07000143","Breckland","0",130491
+"E07000143","Breckland","2",119173
+"E07000144","Broadland","0",124646
+"E07000144","Broadland","2",119406
+"E07000145","Great Yarmouth","0",97277
+"E07000145","Great Yarmouth","2",90922
+"E07000146","King's Lynn and West Norfolk","0",147451
+"E07000146","King's Lynn and West Norfolk","2",136166
+"E07000147","North Norfolk","0",101499
+"E07000147","North Norfolk","2",97304
+"E07000148","Norwich","0",132512
+"E07000148","Norwich","2",115440
+"E07000149","South Norfolk","0",124012
+"E07000149","South Norfolk","2",117935
+"E07000200","Babergh","0",87740
+"E07000200","Babergh","2",83360
+"E07000201","Forest Heath","0",59748
+"E07000201","Forest Heath","2",46020
+"E07000202","Ipswich","0",133384
+"E07000202","Ipswich","2",117601
+"E07000203","Mid Suffolk","0",96731
+"E07000203","Mid Suffolk","2",92190
+"E07000204","St Edmundsbury","0",111008
+"E07000204","St Edmundsbury","2",101547
+"E07000205","Suffolk Coastal","0",124298
+"E07000205","Suffolk Coastal","2",116697
+"E07000206","Waveney","0",115254
+"E07000206","Waveney","2",110846
+"E09000007","Camden","0",220338
+"E09000007","Camden","2",126695
+"E09000001","City of London","0",7375
+"E09000001","City of London","2",4670
+"E09000012","Hackney","0",246270
+"E09000012","Hackney","2",150030
+"E09000013","Hammersmith and Fulham","0",182493
+"E09000013","Hammersmith and Fulham","2",104454
+"E09000014","Haringey","0",254926
+"E09000014","Haringey","2",141228
+"E09000019","Islington","0",206125
+"E09000019","Islington","2",133095
+"E09000020","Kensington and Chelsea","0",158649
+"E09000020","Kensington and Chelsea","2",76738
+"E09000022","Lambeth","0",303086
+"E09000022","Lambeth","2",185337
+"E09000023","Lewisham","0",275885
+"E09000023","Lewisham","2",182799
+"E09000025","Newham","0",307984
+"E09000025","Newham","2",142570
+"E09000028","Southwark","0",288283
+"E09000028","Southwark","2",174616
+"E09000030","Tower Hamlets","0",254096
+"E09000030","Tower Hamlets","2",144662
+"E09000032","Wandsworth","0",306995
+"E09000032","Wandsworth","2",198422
+"E09000033","Westminster","0",219396
+"E09000033","Westminster","2",102407
+"E09000002","Barking and Dagenham","0",185911
+"E09000002","Barking and Dagenham","2",128464
+"E09000003","Barnet","0",356386
+"E09000003","Barnet","2",217890
+"E09000004","Bexley","0",231997
+"E09000004","Bexley","2",199367
+"E09000005","Brent","0",311215
+"E09000005","Brent","2",139788
+"E09000006","Bromley","0",309392
+"E09000006","Bromley","2",264648
+"E09000008","Croydon","0",363378
+"E09000008","Croydon","2",255894
+"E09000009","Ealing","0",338449
+"E09000009","Ealing","2",175221
+"E09000010","Enfield","0",312466
+"E09000010","Enfield","2",202868
+"E09000011","Greenwich","0",254557
+"E09000011","Greenwich","2",175645
+"E09000015","Harrow","0",239056
+"E09000015","Harrow","2",132007
+"E09000016","Havering","0",237232
+"E09000016","Havering","2",212840
+"E09000017","Hillingdon","0",273936
+"E09000017","Hillingdon","2",191859
+"E09000018","Hounslow","0",253957
+"E09000018","Hounslow","2",144044
+"E09000021","Kingston upon Thames","0",160060
+"E09000021","Kingston upon Thames","2",114820
+"E09000024","Merton","0",199693
+"E09000024","Merton","2",124290
+"E09000026","Redbridge","0",278970
+"E09000026","Redbridge","2",175897
+"E09000027","Richmond upon Thames","0",186990
+"E09000027","Richmond upon Thames","2",141585
+"E09000029","Sutton","0",190146
+"E09000029","Sutton","2",152390
+"E09000031","Waltham Forest","0",258249
+"E09000031","Waltham Forest","2",158437
+"E06000036","Bracknell Forest","0",113205
+"E06000036","Bracknell Forest","2",98294
+"E06000043","Brighton and Hove","0",273369
+"E06000043","Brighton and Hove","2",230484
+"E06000046","Isle of Wight","0",138265
+"E06000046","Isle of Wight","2",131068
+"E06000035","Medway","0",263925
+"E06000035","Medway","2",236589
+"E06000042","Milton Keynes","0",248821
+"E06000042","Milton Keynes","2",202685
+"E06000044","Portsmouth","0",205056
+"E06000044","Portsmouth","2",180032
+"E06000038","Reading","0",155698
+"E06000038","Reading","2",117078
+"E06000039","Slough","0",140205
+"E06000039","Slough","2",85553
+"E06000045","Southampton","0",236882
+"E06000045","Southampton","2",195231
+"E06000037","West Berkshire","0",153822
+"E06000037","West Berkshire","2",139909
+"E06000040","Windsor and Maidenhead","0",144560
+"E06000040","Windsor and Maidenhead","2",119434
+"E06000041","Wokingham","0",154380
+"E06000041","Wokingham","2",135322
+"E07000004","Aylesbury Vale","0",174137
+"E07000004","Aylesbury Vale","2",155305
+"E07000005","Chiltern","0",92635
+"E07000005","Chiltern","2",82386
+"E07000006","South Bucks","0",66867
+"E07000006","South Bucks","2",56480
+"E07000007","Wycombe","0",171644
+"E07000007","Wycombe","2",145817
+"E07000061","Eastbourne","0",99412
+"E07000061","Eastbourne","2",87494
+"E07000062","Hastings","0",90254
+"E07000062","Hastings","2",82413
+"E07000063","Lewes","0",97502
+"E07000063","Lewes","2",90238
+"E07000064","Rother","0",90588
+"E07000064","Rother","2",84823
+"E07000065","Wealden","0",148915
+"E07000065","Wealden","2",138856
+"E07000084","Basingstoke and Deane","0",167799
+"E07000084","Basingstoke and Deane","2",149831
+"E07000085","East Hampshire","0",115608
+"E07000085","East Hampshire","2",106027
+"E07000086","Eastleigh","0",125199
+"E07000086","Eastleigh","2",115968
+"E07000087","Fareham","0",111581
+"E07000087","Fareham","2",105293
+"E07000088","Gosport","0",82622
+"E07000088","Gosport","2",77602
+"E07000089","Hart","0",91033
+"E07000089","Hart","2",82326
+"E07000090","Havant","0",120684
+"E07000090","Havant","2",114486
+"E07000091","New Forest","0",176462
+"E07000091","New Forest","2",165816
+"E07000092","Rushmoor","0",93807
+"E07000092","Rushmoor","2",77334
+"E07000093","Test Valley","0",116398
+"E07000093","Test Valley","2",106698
+"E07000094","Winchester","0",116595
+"E07000094","Winchester","2",106236
+"E07000105","Ashford","0",117956
+"E07000105","Ashford","2",106993
+"E07000106","Canterbury","0",151145
+"E07000106","Canterbury","2",134587
+"E07000107","Dartford","0",97365
+"E07000107","Dartford","2",86384
+"E07000108","Dover","0",111674
+"E07000108","Dover","2",103507
+"E07000109","Gravesham","0",101720
+"E07000109","Gravesham","2",87419
+"E07000110","Maidstone","0",155143
+"E07000110","Maidstone","2",140745
+"E07000111","Sevenoaks","0",114893
+"E07000111","Sevenoaks","2",105522
+"E07000112","Folkestone and Hythe","0",107969
+"E07000112","Folkestone and Hythe","2",97987
+"E07000113","Swale","0",135835
+"E07000113","Swale","2",128044
+"E07000114","Thanet","0",134186
+"E07000114","Thanet","2",122657
+"E07000115","Tonbridge and Malling","0",120805
+"E07000115","Tonbridge and Malling","2",112529
+"E07000116","Tunbridge Wells","0",115049
+"E07000116","Tunbridge Wells","2",103614
+"E07000177","Cherwell","0",141868
+"E07000177","Cherwell","2",125773
+"E07000178","Oxford","0",151906
+"E07000178","Oxford","2",108667
+"E07000179","South Oxfordshire","0",134257
+"E07000179","South Oxfordshire","2",121886
+"E07000180","Vale of White Horse","0",120988
+"E07000180","Vale of White Horse","2",108684
+"E07000181","West Oxfordshire","0",104779
+"E07000181","West Oxfordshire","2",96293
+"E07000207","Elmbridge","0",130875
+"E07000207","Elmbridge","2",106959
+"E07000208","Epsom and Ewell","0",75102
+"E07000208","Epsom and Ewell","2",62885
+"E07000209","Guildford","0",137183
+"E07000209","Guildford","2",115906
+"E07000210","Mole Valley","0",85375
+"E07000210","Mole Valley","2",76881
+"E07000211","Reigate and Banstead","0",137835
+"E07000211","Reigate and Banstead","2",121187
+"E07000212","Runnymede","0",80510
+"E07000212","Runnymede","2",66882
+"E07000213","Spelthorne","0",95598
+"E07000213","Spelthorne","2",82129
+"E07000214","Surrey Heath","0",86144
+"E07000214","Surrey Heath","2",74721
+"E07000215","Tandridge","0",82998
+"E07000215","Tandridge","2",75748
+"E07000216","Waverley","0",121572
+"E07000216","Waverley","2",108682
+"E07000217","Woking","0",99198
+"E07000217","Woking","2",79477
+"E07000223","Adur","0",61182
+"E07000223","Adur","2",57390
+"E07000224","Arun","0",149518
+"E07000224","Arun","2",136653
+"E07000225","Chichester","0",113794
+"E07000225","Chichester","2",104577
+"E07000226","Crawley","0",106597
+"E07000226","Crawley","2",84999
+"E07000227","Horsham","0",131301
+"E07000227","Horsham","2",120813
+"E07000228","Mid Sussex","0",139860
+"E07000228","Mid Sussex","2",126358
+"E07000229","Worthing","0",104640
+"E07000229","Worthing","2",94784
+"E06000022","Bath and North East Somerset","0",176016
+"E06000022","Bath and North East Somerset","2",159658
+"E06000028","Bournemouth","0",183491
+"E06000028","Bournemouth","2",156077
+"E06000023","Bristol, City of","0",428234
+"E06000023","Bristol, City of","2",365108
+"E06000052","Cornwall","0",532273
+"E06000052","Cornwall","2",508665
+"E06000053","Isles of Scilly","0",2203
+"E06000053","Isles of Scilly","2",2070
+"E06000024","North Somerset","0",202566
+"E06000024","North Somerset","2",190809
+"E06000026","Plymouth","0",256384
+"E06000026","Plymouth","2",238177
+"E06000029","Poole","0",147645
+"E06000029","Poole","2",135565
+"E06000025","South Gloucestershire","0",262767
+"E06000025","South Gloucestershire","2",245470
+"E06000030","Swindon","0",209156
+"E06000030","Swindon","2",182215
+"E06000027","Torbay","0",130959
+"E06000027","Torbay","2",123877
+"E06000054","Wiltshire","0",470981
+"E06000054","Wiltshire","2",433908
+"E07000040","East Devon","0",132457
+"E07000040","East Devon","2",125924
+"E07000041","Exeter","0",117773
+"E07000041","Exeter","2",104759
+"E07000042","Mid Devon","0",77750
+"E07000042","Mid Devon","2",73931
+"E07000043","North Devon","0",93667
+"E07000043","North Devon","2",89481
+"E07000044","South Hams","0",83140
+"E07000044","South Hams","2",78662
+"E07000045","Teignbridge","0",124220
+"E07000045","Teignbridge","2",118429
+"E07000046","Torridge","0",63839
+"E07000046","Torridge","2",61648
+"E07000047","West Devon","0",53553
+"E07000047","West Devon","2",51007
+"E07000048","Christchurch","0",47752
+"E07000048","Christchurch","2",45048
+"E07000049","East Dorset","0",87166
+"E07000049","East Dorset","2",82897
+"E07000050","North Dorset","0",68583
+"E07000050","North Dorset","2",63887
+"E07000051","Purbeck","0",44973
+"E07000051","Purbeck","2",42541
+"E07000052","West Dorset","0",99264
+"E07000052","West Dorset","2",93703
+"E07000053","Weymouth and Portland","0",65167
+"E07000053","Weymouth and Portland","2",61672
+"E07000078","Cheltenham","0",115732
+"E07000078","Cheltenham","2",102791
+"E07000079","Cotswold","0",82881
+"E07000079","Cotswold","2",77026
+"E07000080","Forest of Dean","0",81961
+"E07000080","Forest of Dean","2",78800
+"E07000081","Gloucester","0",121688
+"E07000081","Gloucester","2",108943
+"E07000082","Stroud","0",112779
+"E07000082","Stroud","2",106655
+"E07000083","Tewkesbury","0",81943
+"E07000083","Tewkesbury","2",76661
+"E07000187","Mendip","0",109279
+"E07000187","Mendip","2",102405
+"E07000188","Sedgemoor","0",114588
+"E07000188","Sedgemoor","2",108905
+"E07000189","South Somerset","0",161243
+"E07000189","South Somerset","2",151613
+"E07000190","Taunton Deane","0",110187
+"E07000190","Taunton Deane","2",102384
+"E07000191","West Somerset","0",34675
+"E07000191","West Somerset","2",32904
+"W06000001","Isle of Anglesey","0",69751
+"W06000001","Isle of Anglesey","2",67344
+"W06000002","Gwynedd","0",121874
+"W06000002","Gwynedd","2",115959
+"W06000003","Conwy","0",115228
+"W06000003","Conwy","2",110273
+"W06000004","Denbighshire","0",93734
+"W06000004","Denbighshire","2",89852
+"W06000005","Flintshire","0",152506
+"W06000005","Flintshire","2",146078
+"W06000006","Wrexham","0",134844
+"W06000006","Wrexham","2",126376
+"W06000023","Powys","0",132976
+"W06000023","Powys","2",127384
+"W06000008","Ceredigion","0",75922
+"W06000008","Ceredigion","2",71352
+"W06000009","Pembrokeshire","0",122439
+"W06000009","Pembrokeshire","2",116844
+"W06000010","Carmarthenshire","0",183777
+"W06000010","Carmarthenshire","2",176192
+"W06000011","Swansea","0",239023
+"W06000011","Swansea","2",221790
+"W06000012","Neath Port Talbot","0",139812
+"W06000012","Neath Port Talbot","2",136216
+"W06000013","Bridgend","0",139178
+"W06000013","Bridgend","2",134188
+"W06000014","Vale of Glamorgan","0",126336
+"W06000014","Vale of Glamorgan","2",120181
+"W06000015","Cardiff","0",346090
+"W06000015","Cardiff","2",300123
+"W06000016","Rhondda Cynon Taff","0",234410
+"W06000016","Rhondda Cynon Taff","2",227041
+"W06000024","Merthyr Tydfil","0",58802
+"W06000024","Merthyr Tydfil","2",56161
+"W06000018","Caerphilly","0",178806
+"W06000018","Caerphilly","2",174600
+"W06000019","Blaenau Gwent","0",69814
+"W06000019","Blaenau Gwent","2",68312
+"W06000020","Torfaen","0",91075
+"W06000020","Torfaen","2",88629
+"W06000021","Monmouthshire","0",91323
+"W06000021","Monmouthshire","2",87287
+"W06000022","Newport","0",145736
+"W06000022","Newport","2",133403
+"S12000033","Aberdeen City","0",222793
+"S12000033","Aberdeen City","2",187357
+"S12000034","Aberdeenshire","0",252973
+"S12000034","Aberdeenshire","2",237926
+"S12000041","Angus","0",115978
+"S12000041","Angus","2",110762
+"S12000035","Argyll and Bute","0",88166
+"S12000035","Argyll and Bute","2",83864
+"S12000005","Clackmannanshire","0",51442
+"S12000005","Clackmannanshire","2",49298
+"S12000006","Dumfries and Galloway","0",151324
+"S12000006","Dumfries and Galloway","2",146075
+"S12000042","Dundee City","0",147268
+"S12000042","Dundee City","2",134015
+"S12000008","East Ayrshire","0",122767
+"S12000008","East Ayrshire","2",119993
+"S12000045","East Dunbartonshire","0",105026
+"S12000045","East Dunbartonshire","2",100517
+"S12000010","East Lothian","0",99717
+"S12000010","East Lothian","2",94414
+"S12000011","East Renfrewshire","0",90574
+"S12000011","East Renfrewshire","2",86218
+"S12000036","City of Edinburgh","0",476626
+"S12000036","City of Edinburgh","2",400928
+"S12000013","Na h-Eileanan Siar","0",27684
+"S12000013","Na h-Eileanan Siar","2",26880
+"S12000014","Falkirk","0",155990
+"S12000014","Falkirk","2",150334
+"S12000015","Fife","0",365198
+"S12000015","Fife","2",344505
+"S12000046","Glasgow City","0",593245
+"S12000046","Glasgow City","2",520638
+"S12000017","Highland","0",232132
+"S12000017","Highland","2",218960
+"S12000018","Inverclyde","0",81485
+"S12000018","Inverclyde","2",79356
+"S12000019","Midlothian","0",83187
+"S12000019","Midlothian","2",79836
+"S12000020","Moray","0",93295
+"S12000020","Moray","2",88412
+"S12000021","North Ayrshire","0",138146
+"S12000021","North Ayrshire","2",134700
+"S12000044","North Lanarkshire","0",337727
+"S12000044","North Lanarkshire","2",327593
+"S12000023","Orkney Islands","0",21349
+"S12000023","Orkney Islands","2",20640
+"S12000024","Perth and Kinross","0",146652
+"S12000024","Perth and Kinross","2",136425
+"S12000038","Renfrewshire","0",174908
+"S12000038","Renfrewshire","2",167412
+"S12000026","Scottish Borders","0",113870
+"S12000026","Scottish Borders","2",107912
+"S12000027","Shetland Islands","0",23167
+"S12000027","Shetland Islands","2",21995
+"S12000028","South Ayrshire","0",112799
+"S12000028","South Ayrshire","2",108962
+"S12000029","South Lanarkshire","0",313830
+"S12000029","South Lanarkshire","2",303181
+"S12000030","Stirling","0",90247
+"S12000030","Stirling","2",83851
+"S12000039","West Dunbartonshire","0",90720
+"S12000039","West Dunbartonshire","2",87876
+"S12000040","West Lothian","0",175118
+"S12000040","West Lothian","2",165284
+"95AA","Antrim","0",53428
+"95AA","Antrim","2",49959
+"95BB","Ards","0",78078
+"95BB","Ards","2",75192
+"95CC","Armagh","0",59340
+"95CC","Armagh","2",54727
+"95DD","Ballymena","0",64044
+"95DD","Ballymena","2",60467
+"95EE","Ballymoney","0",31224
+"95EE","Ballymoney","2",30307
+"95FF","Banbridge","0",48339
+"95FF","Banbridge","2",46397
+"95GG","Belfast","0",280962
+"95GG","Belfast","2",257120
+"95HH","Carrickfergus","0",39114
+"95HH","Carrickfergus","2",37622
+"95II","Castlereagh","0",67242
+"95II","Castlereagh","2",63467
+"95JJ","Coleraine","0",59067
+"95JJ","Coleraine","2",55643
+"95KK","Cookstown","0",37013
+"95KK","Cookstown","2",35002
+"95LL","Craigavon","0",93023
+"95LL","Craigavon","2",85208
+"95MM","Derry","0",107877
+"95MM","Derry","2",100330
+"95NN","Down","0",69731
+"95NN","Down","2",66582
+"95OO","Dungannon","0",57852
+"95OO","Dungannon","2",50540
+"95PP","Fermanagh","0",61805
+"95PP","Fermanagh","2",55298
+"95QQ","Larne","0",32180
+"95QQ","Larne","2",31338
+"95RR","Limavady","0",33536
+"95RR","Limavady","2",32322
+"95SS","Lisburn","0",120165
+"95SS","Lisburn","2",114031
+"95TT","Magherafelt","0",45038
+"95TT","Magherafelt","2",42997
+"95UU","Moyle","0",17050
+"95UU","Moyle","2",16438
+"95VV","Newry and Mourne","0",99480
+"95VV","Newry and Mourne","2",90006
+"95WW","Newtownabbey","0",85139
+"95WW","Newtownabbey","2",81199
+"95XX","North Down","0",78937
+"95XX","North Down","2",74490
+"95YY","Omagh","0",51356
+"95YY","Omagh","2",48007
+"95ZZ","Strabane","0",39843
+"95ZZ","Strabane","2",36988

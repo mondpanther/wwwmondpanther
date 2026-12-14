@@ -1,0 +1,701 @@
+---
+title: "Immigration growth and the Leave vote: revisiting *The Economist* (2016)"
+author: "Ralf Martin"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+output:
+  html_document:
+    code_folding: hide
+    toc: true
+    toc_float: true
+    df_print: kable
+  pdf_document:
+    latex_engine: xelatex
+    toc: true
+    number_sections: true
+    df_print: kable
+mainfont: DejaVu Serif
+sansfont: DejaVu Sans
+monofont: DejaVu Sans Mono
+fontsize: 10pt
+geometry: margin=2.2cm
+header-includes:
+  - \usepackage{float}
+  - \floatplacement{figure}{H}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = knitr::is_html_output(), message = FALSE, warning = FALSE,
+                      fig.width = 8, fig.height = 5.5, dpi = 150)
+
+library(dplyr)
+library(tidyr)
+library(readr)
+library(readxl)
+library(ggplot2)
+library(ggrepel)
+library(scales)
+library(MASS, exclude = "select")
+library(modelsummary)
+library(tinytable)
+
+dir_raw     <- "data/raw"
+dir_derived <- "data/derived"
+dir.create(dir_raw, recursive = TRUE, showWarnings = FALSE)
+dir.create(dir_derived, recursive = TRUE, showWarnings = FALSE)
+dir_fig     <- "figures"           # PNGs reused in the blog post
+dir.create(dir_fig, showWarnings = FALSE)
+
+# shrink wide tables to the text width in the PDF version
+# (tinytable >= 0.14 uses theme_latex(); older versions theme_tt("resize"))
+fit_tt <- function(x, escape = FALSE) {
+  if (!knitr::is_latex_output()) return(x)
+  if (escape) x <- format_tt(x, escape = TRUE)
+  if (exists("theme_latex", asNamespace("tinytable")))
+    tinytable::theme_latex(x, resize_width = 1, resize_direction = "down")
+  else tinytable::theme_tt(x, "resize")
+}
+
+# download once, then reuse the cached copy
+dl <- function(url, file) {
+  path <- file.path(dir_raw, file)
+  if (!file.exists(path)) download.file(url, path, mode = "wb", quiet = TRUE)
+  path
+}
+
+theme_set(theme_minimal(base_size = 12) +
+            theme(plot.title.position = "plot",
+                  plot.caption = element_text(hjust = 0, colour = "grey35"),
+                  plot.caption.position = "plot"))
+```
+
+# The claim
+
+*The Economist*, "Explaining the Brexit vote", Britain section, print edition 16 July 2016 (online 14 July; subtitle "Areas with lots of migrants voted mainly Remain. Or did they?"):
+<https://www.economist.com/britain/2016/07/14/explaining-the-brexit-vote>
+
+The headline claim: in local authorities where the **foreign-born population grew by more than 200% between 2001 and 2014, Leave won in 94% of cases**. The conclusion drawn: "High numbers of migrants don't bother Britons; high rates of change do."
+
+This document rebuilds the data behind that chart from the original public sources and checks how much of the pattern survives once a handful of influential areas are taken seriously.
+
+# Data
+
+| Item | Source | Geography |
+|---|---|---|
+| Referendum result 2016 | Electoral Commission, *EU-referendum-result-data.csv* (London Datastore mirror) | 382 counting areas |
+| Foreign-born 2001 | Census 2001 KS005 *Country of birth*, via Nomis API (NM_1605_1) | E&W local authorities |
+| Foreign-born 2011 | Census 2011 QS203UK *Country of birth*, via Nomis API (NM_1544_1) | E&W local authorities |
+| Foreign-born 2014, 2015 | ONS, *Population of the UK by country of birth and nationality*, Jan–Dec 2014 and 2015 editions, Table 1.1 (Annual Population Survey; thousands, with 95% CI) | E&W local authorities |
+| Household income | ONS, *Regional gross disposable household income (GDHI) by local authority, 1997–2016* (£ per head) | UK local authorities |
+| Earnings | ASHE, median gross weekly pay of full-time employees, by place of residence, via Nomis API (NM_30_1) | GB local authorities |
+
+The Economist's 2001–2014 change almost certainly combines the 2001 Census (a full count) with the 2014 APS estimate (a survey, rounded to the nearest thousand, with sizeable confidence intervals at local authority level). That mix matters below.
+
+```{r download}
+# 1. Referendum results (Electoral Commission file; original URL
+#    http://www.electoralcommission.org.uk/__data/assets/file/0014/212135/EU-referendum-result-data.csv
+#    now blocks scripted downloads, so use the London Datastore mirror)
+f_ref <- dl("https://data.london.gov.uk/download/eu-referendum-results/52dccf67-a2ab-4f43-a6ba-894aaeef169e/EU-referendum-result-data.csv",
+            "EU-referendum-result-data.csv")
+
+# 2. Census 2001 KS005 country of birth (cob: 0 all, 1-4 UK nations)
+nomis <- "https://www.nomisweb.co.uk/api/v01/dataset/"
+f_c01 <- dl(paste0(nomis, "NM_1605_1.data.csv?geography=TYPE464&cob=0,1,2,3,4&measures=20100",
+                   "&select=geography_code,geography_name,cob,obs_value"),
+            "census2001_KS005.csv")
+
+# 3. Census 2011 QS203UK (cell 0 = all, cell 2 = UK total)
+f_c11 <- dl(paste0(nomis, "NM_1544_1.data.csv?geography=TYPE464&cell=0,2&measures=20100",
+                   "&select=geography_code,geography_name,cell,obs_value"),
+            "census2011_QS203UK.csv")
+
+# 4. ONS APS population by country of birth, Jan-Dec 2014 and 2015
+ons <- paste0("https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/",
+              "internationalmigration/datasets/populationoftheunitedkingdombycountryofbirthandnationality/")
+f_a14 <- dl(paste0(ons, "januarytodecember2014/populationbycountryofbirthandnationalityjan14todec14tcm774147952.xls"),
+            "ons_cob_2014.xls")
+f_a15 <- dl(paste0(ons, "januarytodecember2015/populationbycountryofbirthandnationalityjan15todec15.xls"),
+            "ons_cob_2015.xls")
+
+# 5. ONS gross disposable household income by local authority, 1997-2016
+f_gdhi <- dl(paste0("https://www.ons.gov.uk/file?uri=/economy/regionalaccounts/grossdisposablehouseholdincome/",
+                    "datasets/regionalgrossdisposablehouseholdincomegdhibylocalauthorityintheuk/1997to2016/",
+                    "vcregionalgdhibylareordered.xlsx"),
+             "ons_gdhi_la_1997_2016.xlsx")
+
+# 6. ASHE resident-based median gross weekly pay, full-time employees
+f_ashe <- dl(paste0(nomis, "NM_30_1.data.csv?geography=TYPE464&date=2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2014,2015",
+                    "&sex=8&item=2&pay=1&measures=20100&select=date_name,geography_code,obs_value"),
+             "ashe_resident_median_ft_weekly.csv")
+```
+
+```{r clean}
+# Harmonise geographies: ONS APS tables fold City of London into Westminster
+# and Isles of Scilly into Cornwall, so do the same everywhere.
+harmonise <- function(code) dplyr::case_when(
+  code == "E09000001" ~ "E09000033",   # City of London -> Westminster
+  code == "E06000053" ~ "E06000052",   # Isles of Scilly -> Cornwall
+  TRUE ~ code)
+
+ref_uk <- read_csv(f_ref, show_col_types = FALSE)   # all 382 counting areas, for UK totals
+
+ref <- ref_uk |>
+  filter(grepl("^[EW]", Area_Code)) |>
+  mutate(code = harmonise(Area_Code)) |>
+  group_by(code) |>
+  summarise(area = first(Area[Area_Code == code]), region = first(Region),
+            electorate = sum(Electorate), remain = sum(Remain), leave = sum(Leave),
+            .groups = "drop") |>
+  mutate(valid = leave + remain, leave_pct = 100 * leave / valid)
+
+c01 <- read_csv(f_c01, show_col_types = FALSE) |>
+  mutate(code = harmonise(GEOGRAPHY_CODE)) |>
+  group_by(code, COB) |> summarise(v = sum(OBS_VALUE), .groups = "drop") |>
+  pivot_wider(names_from = COB, values_from = v, names_prefix = "cob") |>
+  transmute(code, pop01 = cob0, fb01 = cob0 - (cob1 + cob2 + cob3 + cob4))
+
+c11 <- read_csv(f_c11, show_col_types = FALSE) |>
+  mutate(code = harmonise(GEOGRAPHY_CODE)) |>
+  group_by(code, CELL) |> summarise(v = sum(OBS_VALUE), .groups = "drop") |>
+  pivot_wider(names_from = CELL, values_from = v, names_prefix = "cell") |>
+  transmute(code, pop11 = cell0, fb11 = cell0 - cell2)
+
+read_aps <- function(f, yr) {
+  x <- read_excel(f, sheet = "1.1", col_names = FALSE, col_types = "text",
+                  .name_repair = "minimal")
+  num <- function(v) suppressWarnings(as.numeric(v)) * 1000   # thousands; "c"/":" -> NA
+  tibble(code = x[[1]], pop = num(x[[3]]), fb = num(x[[8]]), fb_ci = num(x[[9]])) |>
+    filter(grepl("^[EW][0-9]{8}$", code)) |>
+    rename_with(~ paste0(.x, yr), -code)
+}
+a14 <- read_aps(f_a14, "14")
+a15 <- read_aps(f_a15, "15")
+
+# GDHI: £m and persons by LA and year; aggregate City/Scilly, then per head
+read_gdhi <- function(sheet, var) {
+  x <- read_excel(f_gdhi, sheet = sheet, col_names = FALSE, col_types = "text",
+                  .name_repair = "minimal")
+  yrs <- parse_number(unlist(x[3, 4:ncol(x)]))
+  x <- x[grepl("^[EW][0-9]{8}$", x[[2]]), ]
+  vals <- as.data.frame(x[, 4:ncol(x)]); names(vals) <- yrs
+  bind_cols(tibble(code = x[[2]]), vals) |>
+    pivot_longer(-code, names_to = "year", values_to = var) |>
+    mutate(year = as.integer(year), across(all_of(var), as.numeric))
+}
+gdhi <- read_gdhi("Gross disposable income", "gdhi_m") |>
+  left_join(read_gdhi("Population", "pop_g"), by = c("code", "year")) |>
+  mutate(code = harmonise(code)) |>
+  group_by(code, year) |>
+  summarise(gdhi_pc = sum(gdhi_m) * 1e6 / sum(pop_g), .groups = "drop") |>
+  filter(year %in% c(2001, 2011, 2014)) |>
+  pivot_wider(names_from = year, values_from = gdhi_pc, names_prefix = "gdhi_pc")
+
+# ASHE: medians cannot be aggregated, so City of London / Scilly rows are simply
+# dropped (Westminster / Cornwall keep their own values). Baseline = 2002; for the
+# unitaries created in 2009 (Cornwall, County Durham, Wiltshire, ...) the first year
+# available, with growth rescaled to the full period (same average annual log growth).
+ashe_long <- read_csv(f_ashe, show_col_types = FALSE) |>
+  transmute(code = GEOGRAPHY_CODE, year = as.integer(DATE_NAME), pay = OBS_VALUE)
+ashe <- ashe_long |>
+  filter(year <= 2010, !is.na(pay)) |>
+  group_by(code) |> slice_min(year, n = 1) |> ungroup() |>
+  transmute(code, pay_base = pay, pay_base_year = year) |>
+  left_join(ashe_long |> filter(year %in% c(2011, 2015)) |>
+              pivot_wider(names_from = year, values_from = pay, names_prefix = "pay"),
+            by = "code")
+
+d <- ref |>
+  inner_join(c01, by = "code") |>
+  left_join(c11, by = "code") |>
+  left_join(a14, by = "code") |>
+  left_join(a15, by = "code") |>
+  left_join(gdhi, by = "code") |>
+  left_join(ashe, by = "code") |>
+  mutate(
+    ln_gdhi01    = log(gdhi_pc2001),
+    dln_gdhi0114 = 100 * log(gdhi_pc2014 / gdhi_pc2001),   # log points x 100
+    dln_gdhi0111 = 100 * log(gdhi_pc2011 / gdhi_pc2001),
+    ln_pay02     = log(pay_base),
+    dln_pay0215  = 100 * log(pay2015 / pay_base) * 13 / (2015 - pay_base_year),
+    dln_pay0211  = 100 * log(pay2011 / pay_base) *  9 / (2011 - pay_base_year),
+    share01      = 100 * fb01 / pop01,
+    share11      = 100 * fb11 / pop11,
+    share14      = 100 * fb14 / pop14,
+    g_0114       = 100 * (fb14 / fb01 - 1),     # The Economist's measure
+    g_0115       = 100 * (fb15 / fb01 - 1),
+    g_0111       = 100 * (fb11 / fb01 - 1),     # census to census
+    dshare_0114  = share14 - share01,           # change in share, pp
+    dshare_0111  = share11 - share01,
+    leave_win    = leave_pct > 50,
+    over200      = g_0114 > 200,
+    rel_ci14     = fb_ci14 / fb14,              # APS 95% CI half-width / estimate
+    wales        = grepl("^W", code))
+
+write_csv(d, file.path(dir_derived, "brexit_immigration_la.csv"))
+```
+
+The merged file has **`r nrow(d)` local authorities** in England and Wales (`r sum(is.na(d$g_0114))` with a suppressed 2014 APS estimate).
+
+# Replicating the headline number
+
+```{r replicate}
+rep <- d |> filter(!is.na(g_0114)) |>
+  summarise(n_areas = n(),
+            n_over200 = sum(over200),
+            leave_share_over200 = mean(leave_win[over200]),
+            leave_share_rest = mean(leave_win[!over200]),
+            leave_share_all = mean(leave_win))
+rep |>
+  transmute(`Areas` = n_areas, `Areas >200% growth` = n_over200,
+            `Leave won, >200% areas` = percent(leave_share_over200, 1),
+            `Leave won, other areas` = percent(leave_share_rest, 1),
+            `Leave won, all areas` = percent(leave_share_all, 1)) |>
+  tt(caption = "Replication of The Economist's headline statistic") |> fit_tt(escape = TRUE)
+```
+
+`r rep$n_over200` of `r rep$n_areas` areas show foreign-born growth above 200% between the 2001 Census and the 2014 APS; Leave won in **`r percent(rep$leave_share_over200, 1)`** of them, against `r percent(rep$leave_share_rest, 1)` of the remaining areas. (The Economist reported 94%; the small gap presumably reflects differences in data vintage or area definitions.)
+
+```{r fig-econ, fig.height=6}
+lab <- d |> filter(over200 | g_0114 > 180)
+ggplot(d |> filter(!is.na(g_0114)), aes(g_0114, leave_pct)) +
+  geom_hline(yintercept = 50, colour = "grey60") +
+  geom_vline(xintercept = 200, linetype = "dashed", colour = "firebrick") +
+  geom_point(aes(size = electorate), alpha = 0.45, colour = "steelblue4") +
+  geom_smooth(method = "lm", se = TRUE, colour = "black", linewidth = 0.6) +
+  geom_text_repel(data = lab, aes(label = area), size = 2.8, max.overlaps = 30) +
+  scale_size_area(max_size = 6, labels = label_comma(), guide = "none") +
+  labs(title = "Leave share vs growth in foreign-born population, 2001–2014",
+       x = "Change in foreign-born population 2001 (Census) to 2014 (APS), %",
+       y = "Leave share, %",
+       caption = paste0("Notes: England & Wales local authorities. Point size proportional to electorate; line is unweighted\n",
+                        "OLS fit with 95% CI. Dashed line marks The Economist's 200% threshold.\n",
+                        "Sources: Electoral Commission; Census 2001 KS005; ONS APS population by country of birth 2014."))
+```
+
+# Levels: where the migrants are
+
+The starting point of The Economist's piece: areas where many foreign-born residents live mostly voted Remain.
+
+```{r fig-level, fig.width=8, fig.height=5.8}
+lvl_fit <- lm(leave_pct ~ share11, data = d)
+lvl_b  <- coef(lvl_fit)[2]
+lvl_se <- sqrt(diag(sandwich::vcovHC(lvl_fit, type = "HC1")))[2]
+lab_lvl <- d |> filter(rank(-share11) <= 6 | rank(-leave_pct) <= 3 | area %in% c("Boston", "South Holland"))
+
+p_level <- ggplot(d, aes(share11, leave_pct)) +
+  geom_hline(yintercept = 50, colour = "grey60") +
+  geom_point(aes(size = electorate), colour = "steelblue4", alpha = 0.5) +
+  geom_smooth(method = "lm", se = TRUE, colour = "black", linewidth = 0.6) +
+  geom_text_repel(data = lab_lvl, aes(label = area), size = 2.8, colour = "grey20", max.overlaps = 30) +
+  scale_size_area(max_size = 6, guide = "none") +
+  labs(title = "Where more migrants live, fewer people voted Leave",
+       subtitle = sprintf("Leave share vs foreign-born share of residents, 2011 Census\nslope %.2f (s.e. %.2f) pp Leave per pp of foreign-born share", lvl_b, lvl_se),
+       x = "Foreign-born share of residents, 2011, %", y = "Leave share, %",
+       caption = paste0("Notes: 346 local authorities in England & Wales. Point size proportional to electorate; unweighted OLS fit with 95% CI;\n",
+                        "slope s.e. heteroskedasticity-robust. Sources: Electoral Commission; Census 2011 QS203UK."))
+ggsave(file.path(dir_fig, "fig_level.png"), p_level, width = 8, height = 5.8, dpi = 200, bg = "white")
+p_level
+```
+
+# Growth rates versus changes in share
+
+The same areas and the same two data points per area (2001 Census, 2014 APS) give opposite answers depending on how "change" is measured. Percentage growth of the foreign-born *number* explodes where the 2001 base was tiny. The change in the foreign-born *share* of the population (in percentage points) measures how much an area's make-up actually changed, and its relationship with the Leave vote is negative.
+
+```{r fig-twin, fig.width=10, fig.height=5.8}
+twin <- d |> filter(!is.na(g_0114)) |>
+  filter(!is.na(dshare_0114)) |>
+  select(area, electorate, leave_pct, over200, g_0114, dshare_0114) |>
+  pivot_longer(c(g_0114, dshare_0114), names_to = "measure", values_to = "x") |>
+  mutate(over200 = over200 %in% TRUE)
+
+twin_fit <- twin |>
+  group_by(measure) |>
+  summarise(fit = list(lm(leave_pct ~ x)), .groups = "drop") |>
+  mutate(b  = purrr::map_dbl(fit, ~ coef(.x)[2]),
+         se = purrr::map_dbl(fit, ~ sqrt(diag(sandwich::vcovHC(.x, type = "HC1")))[2]))
+twin_lab <- c(
+  g_0114      = sprintf("Growth in number of foreign-born residents, %% (The Economist)\nslope %+.3f (s.e. %.3f)",
+                        twin_fit$b[twin_fit$measure == "g_0114"], twin_fit$se[twin_fit$measure == "g_0114"]),
+  dshare_0114 = sprintf("Change in foreign-born share of population, pp\nslope %+.2f (s.e. %.2f)",
+                        twin_fit$b[twin_fit$measure == "dshare_0114"], twin_fit$se[twin_fit$measure == "dshare_0114"]))
+twin <- twin |> mutate(panel = factor(twin_lab[measure], levels = twin_lab[c("g_0114", "dshare_0114")]))
+
+p_twin <- ggplot(twin, aes(x, leave_pct)) +
+  geom_hline(yintercept = 50, colour = "grey60") +
+  geom_point(aes(size = electorate, colour = over200), alpha = 0.5) +
+  geom_smooth(method = "lm", se = TRUE, colour = "black", linewidth = 0.6) +
+  geom_text_repel(data = filter(twin, over200 & measure == "g_0114", x > 250 | leave_pct > 68),
+                  aes(label = area), colour = "firebrick", size = 2.7, max.overlaps = 30) +
+  facet_wrap(~ panel, scales = "free_x") +
+  scale_colour_manual(values = c(`FALSE` = "steelblue4", `TRUE` = "firebrick"),
+                      labels = c("Other areas", "Areas with >200% growth in foreign-born numbers"), name = NULL) +
+  scale_size_area(max_size = 6, guide = "none") +
+  labs(title = "Same areas, same data, opposite slopes",
+       subtitle = "Leave share vs change in foreign-born population by local authority, 2001–2014",
+       x = NULL, y = "Leave share, %",
+       caption = paste0("Notes: 340 local authorities in England & Wales. Point size proportional to electorate; unweighted OLS fit with 95% CI;\n",
+                        "slope s.e. heteroskedasticity-robust. Foreign-born residents from the 2001 Census and the 2014 Annual Population Survey.\n",
+                        "Sources: Electoral Commission; Census 2001 KS005; ONS population by country of birth 2014.")) +
+  theme(legend.position = "bottom", strip.text = element_text(size = 10, hjust = 0))
+ggsave(file.path(dir_fig, "fig_twin.png"), p_twin, width = 10, height = 5.8, dpi = 200, bg = "white")
+p_twin
+```
+
+# Who are the >200% areas?
+
+```{r tab-over200}
+d |> filter(over200) |> arrange(desc(g_0114)) |>
+  transmute(Area = area, Region = region,
+            `FB 2001 (census)` = comma(fb01),
+            `FB 2014 (APS)` = comma(fb14),
+            `APS 95% CI ±` = comma(fb_ci14),
+            `Growth 01–14, %` = round(g_0114),
+            `Growth 01–11 census, %` = round(g_0111),
+            `Share FB 2001, %` = round(share01, 1),
+            `Leave, %` = round(leave_pct, 1)) |>
+  tt(caption = "Local authorities with >200% foreign-born growth, 2001–2014") |>
+  fit_tt(escape = TRUE)
+```
+
+*Notes:* FB = foreign-born (non-UK born) residents. APS estimates are published in thousands; the confidence interval is the ONS 95% interval. Census growth 2001–2011 uses full counts from both censuses.
+
+Two things stand out: the >200% club is made up of places that started with very few migrants (so small absolute changes are large percentage changes), and the 2014 APS figure is often uncertain by a magnitude comparable to the change itself.
+
+# How fragile is the relationship?
+
+```{r regs}
+dd <- d |> filter(!is.na(g_0114))
+
+m_ols   <- lm(leave_pct ~ g_0114, data = dd)
+cook    <- cooks.distance(m_ols)
+m_nocd  <- lm(leave_pct ~ g_0114, data = dd[cook <= 4 / nrow(dd), ])
+m_no200 <- lm(leave_pct ~ g_0114, data = filter(dd, !over200))
+m_wls   <- lm(leave_pct ~ g_0114, data = dd, weights = electorate)
+m_rlm   <- rlm(leave_pct ~ g_0114, data = dd, method = "MM")
+m_ctrl  <- lm(leave_pct ~ g_0114 + share01 + region, data = dd)
+
+models <- list("OLS" = m_ols, "Drop Cook's D > 4/N" = m_nocd, "Drop >200%" = m_no200,
+               "WLS (electorate)" = m_wls, "Robust (MM)" = m_rlm, "+ 2001 share, region FE" = m_ctrl)
+
+cm <- c("g_0114" = "FB growth 2001–14 (%)",
+        "share01" = "FB share 2001 (%)",
+        "(Intercept)" = "Constant")
+gm <- tribble(~raw, ~clean, ~fmt,
+              "nobs", "N", 0,
+              "r.squared", "R²", 2)
+rows <- tibble(term = "Region FE", `OLS` = "", `Drop Cook's D > 4/N` = "", `Drop >200%` = "",
+               `WLS (electorate)` = "", `Robust (MM)` = "", `+ 2001 share, region FE` = "Yes")
+attr(rows, "position") <- 7
+
+modelsummary(models, vcov = c(rep("HC1", 4), "classical", "HC1"),
+             coef_map = cm, gof_map = gm, add_rows = rows,
+             stars = c("*" = .1, "**" = .05, "***" = .01), fmt = 3,
+             title = "Leave share (%) and foreign-born growth 2001–2014",
+             notes = paste("England & Wales local authorities. Heteroskedasticity-robust (HC1) standard errors,",
+                           "except the MM robust regression (MASS::rlm). Coefficient = percentage-point change in",
+                           "Leave share per 1 percentage point of foreign-born growth (×100 for a doubling)."),
+             output = "tinytable") |> fit_tt()
+```
+
+```{r drop-path}
+# Sequentially drop the most influential observation (largest Cook's D) and re-estimate
+drop_path <- function(data, k_max = 30) {
+  out <- vector("list", k_max + 1); cur <- data; dropped <- NA_character_
+  for (k in 0:k_max) {
+    m <- lm(leave_pct ~ g_0114, data = cur)
+    ci <- confint(m)["g_0114", ]
+    out[[k + 1]] <- tibble(k = k, b = coef(m)["g_0114"], lo = ci[1], hi = ci[2], dropped = dropped)
+    i <- which.max(cooks.distance(m)); dropped <- cur$area[i]; cur <- cur[-i, ]
+  }
+  bind_rows(out)
+}
+dp <- drop_path(dd, 30)
+k_insig <- dp |> filter(lo <= 0) |> slice_min(k, n = 1) |> pull(k)
+
+ggplot(dp, aes(k, b)) +
+  geom_hline(yintercept = 0, colour = "grey50") +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "steelblue", alpha = 0.2) +
+  geom_line(colour = "steelblue4") + geom_point(colour = "steelblue4", size = 1.2) +
+  labs(title = "Slope of Leave share on foreign-born growth as influential areas are dropped",
+       x = "Number of most influential areas removed (sequential, by Cook's distance)",
+       y = "OLS slope (pp Leave per pp growth)",
+       caption = "Notes: Shaded band is the conventional 95% CI. Each step removes the area with the largest Cook's distance in the current sample.")
+```
+
+Areas dropped first: `r paste(head(dp$dropped[-1], 10), collapse = ", ")`. The 95% interval first includes zero after removing **`r ifelse(length(k_insig), k_insig, "more than 30")`** areas.
+
+## The base-effect problem
+
+Percentage growth explodes where the 2001 base is tiny — and places with few migrants in 2001 are exactly the older, whiter, less-educated places that leaned Leave anyway. Measuring change as the shift in the foreign-born *share* (percentage points) avoids the base effect; using census-to-census counts avoids APS noise.
+
+```{r regs-alt}
+alt <- list(
+  "Growth 01–14 (%)"      = lm(leave_pct ~ g_0114, data = dd),
+  "Growth 01–11 census (%)" = lm(leave_pct ~ g_0111, data = d),
+  "Δ share 01–14 (pp)"    = lm(leave_pct ~ dshare_0114, data = dd),
+  "Δ share 01–11 (pp)"    = lm(leave_pct ~ dshare_0111, data = d),
+  "Δ share 01–11 + 2001 share" = lm(leave_pct ~ dshare_0111 + share01, data = d),
+  "Level: share 2001"     = lm(leave_pct ~ share01, data = d))
+
+modelsummary(alt, vcov = "HC1",
+             coef_map = c("g_0114" = "FB growth 2001–14 (%)",
+                          "g_0111" = "FB growth 2001–11, census (%)",
+                          "dshare_0114" = "Δ FB share 2001–14 (pp)",
+                          "dshare_0111" = "Δ FB share 2001–11, census (pp)",
+                          "share01" = "FB share 2001 (%)",
+                          "(Intercept)" = "Constant"),
+             gof_map = gm, stars = c("*" = .1, "**" = .05, "***" = .01), fmt = 3,
+             title = "Leave share (%) under alternative measures of immigration",
+             notes = "England & Wales local authorities. HC1 robust standard errors. Census measures use full counts in both years; 2014 uses the ONS APS estimate.",
+             output = "tinytable") |> fit_tt()
+```
+
+```{r fig-dshare, fig.height=6.5}
+# Same layout as the Economist-style chart, but with the change in foreign-born
+# SHARE (pp of population) instead of % growth in foreign-born numbers
+ds_long <- d |>
+  select(area, electorate, leave_pct, over200, dshare_0111, dshare_0114) |>
+  pivot_longer(c(dshare_0111, dshare_0114), names_to = "measure", values_to = "dshare") |>
+  filter(!is.na(dshare)) |>
+  mutate(over200 = over200 %in% TRUE)
+
+panel_lab <- c(dshare_0111 = "2001–2011, census to census",
+               dshare_0114 = "2001 census to 2014 survey (as The Economist)")
+slopes <- ds_long |>
+  group_by(measure) |>
+  summarise(fit = list(lm(leave_pct ~ dshare)), .groups = "drop") |>
+  mutate(b  = purrr::map_dbl(fit, ~ coef(.x)[2]),
+         se = purrr::map_dbl(fit, ~ sqrt(diag(sandwich::vcovHC(.x, type = "HC1")))[2]),
+         strip = sprintf("%s\nslope %.2f (s.e. %.2f) pp Leave per pp", panel_lab[measure], b, se))
+ds_long <- ds_long |> left_join(select(slopes, measure, strip), by = "measure") |>
+  mutate(strip = factor(strip, levels = slopes$strip[match(names(panel_lab), slopes$measure)]))
+
+lab_ds <- ds_long |>
+  group_by(measure) |>
+  filter((over200 & measure == "dshare_0114") | rank(-dshare) <= 6) |>
+  ungroup()
+
+ggplot(ds_long, aes(dshare, leave_pct)) +
+  geom_hline(yintercept = 50, colour = "grey60") +
+  geom_point(aes(size = electorate, colour = over200), alpha = 0.5) +
+  geom_smooth(method = "lm", se = TRUE, colour = "black", linewidth = 0.6) +
+  geom_text_repel(data = lab_ds, aes(label = area, colour = over200), size = 2.6,
+                  max.overlaps = 40, show.legend = FALSE) +
+  facet_wrap(~ strip, ncol = 2) +
+  scale_colour_manual(values = c(`FALSE` = "steelblue4", `TRUE` = "firebrick"),
+                      labels = c("Other areas", "Economist's >200% growth areas"), name = NULL) +
+  scale_size_area(max_size = 6, guide = "none") +
+  labs(title = "Leave share vs change in foreign-born share of population",
+       x = "Change in foreign-born share of population, percentage points",
+       y = "Leave share, %",
+       caption = paste0("Notes: England & Wales local authorities. Point size proportional to electorate; line is unweighted OLS fit\n",
+                        "with 95% CI; slope s.e. heteroskedasticity-robust (HC1). Red: the 16 areas with >200% growth in\n",
+                        "foreign-born numbers (labelled in the right panel); the six largest increases in share are labelled in each panel.\n",
+                        "Sources: Electoral Commission; Census 2001 KS005; Census 2011 QS203UK; ONS APS population by country of birth 2014.")) +
+  theme(legend.position = "bottom")
+```
+
+## How much of the 94% is survey noise?
+
+Redraw each area's 2014 APS estimate from its published 95% interval (normal approximation, SE = CI/1.96), recompute who crosses 200%, and recompute the Leave share in that group.
+
+```{r sim}
+set.seed(2016)
+sim <- replicate(2000, {
+  fb_draw <- pmax(rnorm(nrow(dd), dd$fb14, dd$fb_ci14 / 1.96), 0)
+  over <- 100 * (fb_draw / dd$fb01 - 1) > 200
+  c(n = sum(over), leave = mean(dd$leave_win[over]))
+})
+sim <- as_tibble(t(sim))
+tibble(Statistic = c("Areas above 200% growth", "Share of those voting Leave"),
+       `5th pct` = c(quantile(sim$n, .05), percent(quantile(sim$leave, .05, na.rm = TRUE), 1)),
+       Median    = c(quantile(sim$n, .5),  percent(quantile(sim$leave, .5,  na.rm = TRUE), 1)),
+       `95th pct` = c(quantile(sim$n, .95), percent(quantile(sim$leave, .95, na.rm = TRUE), 1))) |>
+  mutate(across(-Statistic, as.character)) |>
+  tt(caption = "Simulated distribution under APS sampling noise (2,000 draws)") |> fit_tt(escape = TRUE)
+
+ggplot(sim, aes(leave)) +
+  geom_histogram(binwidth = 0.02, fill = "steelblue4", alpha = 0.7) +
+  geom_vline(xintercept = rep$leave_share_over200, colour = "firebrick", linetype = "dashed") +
+  scale_x_continuous(labels = percent) +
+  labs(title = "Share of '>200% growth' areas that voted Leave, under APS sampling noise",
+       x = "Share voting Leave among areas above 200% growth", y = "Simulations",
+       caption = "Notes: 2,000 draws of each area's 2014 foreign-born estimate from N(estimate, (CI/1.96)²). Dashed line: point-estimate replication.")
+```
+
+# Income controls and counterfactual Leave shares
+
+The question here: holding constant the 2001 foreign-born share and local income (level and growth), how much of the Leave vote can be attributed to the *change* in the foreign-born share?
+
+Income is measured two ways: ONS gross disposable household income (GDHI) per head (2001 level and 2001–2014 or 2001–2011 growth), and ASHE median full-time weekly pay of residents (2002 level, 2002–2015 or 2002–2011 growth; for the eight unitary authorities created in 2009, the first available year, with growth rescaled to the full period). Growth rates are in log points × 100, so coefficients are per 1% of growth.
+
+```{r cf-setup}
+library(sandwich)
+
+ctrl_sets <- list(
+  "None"                  = character(0),
+  "2001 share"            = "share01",
+  "+ GDHI"                = c("share01", "ln_gdhi01", "dln_gdhi"),
+  "+ earnings"            = c("share01", "ln_pay02", "dln_pay"),
+  "+ GDHI, earnings, region FE" = c("share01", "ln_gdhi01", "dln_gdhi", "ln_pay02", "dln_pay", "region"))
+
+# build one model per control set on a common sample
+fit_set <- function(xvar, gdhi_var, pay_var, data = d) {
+  dat <- data |> mutate(dln_gdhi = .data[[gdhi_var]], dln_pay = .data[[pay_var]])
+  need <- unique(c("leave_pct", xvar, unlist(ctrl_sets)))
+  dat <- dat |> filter(if_all(all_of(need), ~ !is.na(.x)))
+  ms <- lapply(ctrl_sets, function(cs)
+    lm(reformulate(c(xvar, cs), "leave_pct"), data = dat))
+  list(models = ms, data = dat, xvar = xvar)
+}
+
+specs <- list(
+  "Δ FB share 2001–11, census (pp)" = fit_set("dshare_0111", "dln_gdhi0111", "dln_pay0211"),
+  "Δ FB share 2001–14 (pp)"         = fit_set("dshare_0114", "dln_gdhi0114", "dln_pay0215"),
+  "FB growth 2001–14 (%)"           = fit_set("g_0114",      "dln_gdhi0114", "dln_pay0215"))
+
+cm_inc <- c("dshare_0111" = "Δ FB share 2001–11, census (pp)",
+            "dshare_0114" = "Δ FB share 2001–14 (pp)",
+            "g_0114"      = "FB growth 2001–14 (%)",
+            "share01"     = "FB share 2001 (%)",
+            "ln_gdhi01"   = "log GDHI per head 2001",
+            "dln_gdhi"    = "GDHI per head growth (log pts ×100)",
+            "ln_pay02"    = "log median FT weekly pay 2002",
+            "dln_pay"     = "Median pay growth (log pts ×100)")
+
+reg_table <- function(sp, title, period_note) {
+  rows <- tibble(term = "Region FE", !!!setNames(as.list(c(rep("", 4), "Yes")), names(sp$models)))
+  present <- intersect(names(cm_inc), unique(unlist(lapply(sp$models, function(m) names(coef(m))))))
+  attr(rows, "position") <- 2 * length(present) + 1
+  modelsummary(sp$models, vcov = "HC1", coef_map = cm_inc, gof_map = gm, add_rows = rows,
+               stars = c("*" = .1, "**" = .05, "***" = .01), fmt = 3,
+               title = title,
+               notes = paste("Dependent variable: Leave share of valid votes (%). England & Wales local authorities,",
+                             "common sample across columns. HC1 robust standard errors.", period_note),
+               output = "tinytable") |> fit_tt()
+}
+```
+
+```{r reg-inc-1}
+reg_table(specs[[1]], "Leave share and the census change in foreign-born share, 2001–2011, with income controls",
+          "Income growth measured 2001–2011 (GDHI) and 2002–2011 (earnings).")
+```
+
+```{r reg-inc-2}
+reg_table(specs[[2]], "Leave share and the change in foreign-born share, 2001–2014, with income controls",
+          "Income growth measured 2001–2014 (GDHI) and 2002–2015 (earnings). 2014 foreign-born from the APS.")
+```
+
+```{r reg-inc-3}
+reg_table(specs[[3]], "Leave share and The Economist's growth measure, 2001–2014, with income controls",
+          "Income growth measured 2001–2014 (GDHI) and 2002–2015 (earnings). 2014 foreign-born from the APS.")
+```
+
+## How much of the Leave vote does the change in foreign-born share account for?
+
+For each estimate, the counterfactual Leave share in area $i$ is
+
+$$\widetilde{\text{Leave}}_i = \text{Leave}_i - \hat\beta \, \Delta_i ,$$
+
+where $\Delta_i$ is the area's change in foreign-born share (or growth). Areas are aggregated by valid votes cast. For the UK total, areas outside the estimation sample (Scotland, Northern Ireland, Gibraltar, and E&W areas with missing data) keep their actual votes. Because the counterfactual is linear in $\hat\beta$, its 95% interval is $\pm 1.96\,\text{se}(\hat\beta)\,\bar\Delta_w$, with $\bar\Delta_w$ the vote-weighted mean change. This treats $\hat\beta$ as causal and holds turnout fixed: an upper bound on what the correlation can support, not an estimate of what would have happened.
+
+```{r cf}
+uk_valid <- sum(ref_uk$Valid_Votes)
+uk_leave <- sum(ref_uk$Leave)
+
+counterfactual <- function(m, xvar, dat) {
+  b  <- unname(coef(m)[xvar])
+  se <- sqrt(diag(vcovHC(m, type = "HC1")))[[xvar]]
+  w  <- dat$valid
+  x  <- dat[[xvar]]
+  cf_i <- dat$leave_pct - b * x
+  xbar <- sum(w * x) / sum(w)
+  ew_act <- 100 * sum(dat$leave) / sum(w)
+  ew_cf  <- ew_act - b * xbar
+  # UK: replace the sample areas' Leave votes with counterfactual ones
+  shift_votes <- -b * xbar / 100 * sum(w)
+  uk_act <- 100 * uk_leave / uk_valid
+  uk_cf  <- 100 * (uk_leave + shift_votes) / uk_valid
+  uk_half <- 1.96 * se * abs(xbar) * sum(w) / uk_valid
+  tibble(beta = b, se = se, xbar = xbar, n = nrow(dat),
+         ew_act = ew_act, ew_cf = ew_cf,
+         uk_act = uk_act, uk_cf = uk_cf, uk_lo = uk_cf - uk_half, uk_hi = uk_cf + uk_half,
+         flip_LR = sum(dat$leave_pct > 50 & cf_i <= 50),
+         flip_RL = sum(dat$leave_pct <= 50 & cf_i > 50))
+}
+
+cf_tab <- purrr::imap_dfr(specs, function(sp, meas)
+  purrr::imap_dfr(sp$models, function(m, ctrl)
+    counterfactual(m, sp$xvar, sp$data) |> mutate(measure = meas, controls = ctrl, .before = 1)))
+
+write_csv(cf_tab, file.path(dir_derived, "counterfactual_leave.csv"))
+
+cf_tab |>
+  transmute(Measure = measure, Controls = controls,
+            `β (SE)` = sprintf("%.3f (%.3f)", beta, se),
+            `Mean Δ (vote-wtd)` = round(xbar, 1),
+            `Shift in E&W Leave (pp)` = round(ew_act - ew_cf, 2),
+            `Shift in UK Leave (pp) [95% CI]` = sprintf("%.2f [%.2f, %.2f]", uk_act - uk_cf, uk_act - uk_hi, uk_act - uk_lo),
+            `UK Leave without the change (%)` = round(uk_cf, 1)) |>
+  tt(caption = "Leave share attributable to the change in the foreign-born population") |> fit_tt(escape = TRUE)
+```
+
+*Notes:* Actual UK Leave share `r sprintf("%.1f%%", 100 * uk_leave / uk_valid)`. Shift = actual minus counterfactual Leave share, where the counterfactual subtracts $\hat\beta\,\Delta_i$ from each England & Wales area's Leave share and re-aggregates with valid votes as weights; Scotland, Northern Ireland and Gibraltar unchanged. A negative shift means the change in foreign-born share is associated with *less* Leave. Mean Δ is in pp of population for share measures and % for the growth measure. Interval reflects coefficient uncertainty only (HC1).
+
+```{r fig-cf, fig.height=6.5}
+cf_tab |>
+  mutate(controls = factor(controls, levels = rev(names(ctrl_sets))),
+         measure = factor(measure, levels = names(specs), labels = c(
+           "Change in foreign-born share of population, 2001-2011 (census to census, pp)",
+           "Change in foreign-born share of population, 2001 census to 2014 survey (pp)",
+           "Growth in number of foreign-born residents, 2001-2014 (%) - The Economist's measure")),
+         shift = uk_act - uk_cf, lo = uk_act - uk_hi, hi = uk_act - uk_lo) |>
+  ggplot(aes(shift, controls)) +
+  geom_vline(xintercept = 0, colour = "grey50") +
+  geom_errorbarh(aes(xmin = lo, xmax = hi), height = 0.2, colour = "steelblue4") +
+  geom_point(colour = "steelblue4", size = 2.2) +
+  facet_wrap(~ measure, ncol = 1) +
+  scale_x_continuous(breaks = seq(-4, 3, 1)) +
+  labs(title = "Points of the UK Leave vote attributable to the change in foreign-born population",
+       x = "Points by which UK Leave share (51.9%) would have been lower", y = "Controls added",
+       caption = paste0("Notes: Shift = actual minus counterfactual UK Leave share with no change in the foreign-born\n",
+                        "population; bars are 95% intervals from coefficient uncertainty. England & Wales areas adjusted,\n",
+                        "weighted by valid votes; Scotland, NI, Gibraltar at actual votes. Treats estimates as causal (upper bound)."))
+```
+
+
+```{r fig-shift-key, fig.width=9, fig.height=4.2}
+# Compact version for the blog: the specifications discussed in the text
+key_rows <- tribble(
+  ~measure,                          ~controls,                      ~label,
+  "FB growth 2001–14 (%)",           "None",                         "Growth in foreign-born numbers (The Economist), no controls",
+  "Δ FB share 2001–11, census (pp)", "None",                         "Change in foreign-born share, no controls",
+  "Δ FB share 2001–11, census (pp)", "2001 share",                   "Change in share, controlling for 2001 share",
+  "Δ FB share 2001–11, census (pp)", "+ GDHI, earnings, region FE",  "... plus income, earnings and region")
+key_cf <- key_rows |>
+  left_join(cf_tab, by = c("measure", "controls")) |>
+  mutate(shift = uk_act - uk_cf, lo = uk_act - uk_hi, hi = uk_act - uk_lo,
+         label = factor(label, levels = rev(label)),
+         dir = ifelse(shift > 0, "Raised Leave", "Lowered Leave"))
+
+p_shift <- ggplot(key_cf, aes(shift, label, colour = dir)) +
+  geom_vline(xintercept = 0, colour = "grey50") +
+  geom_errorbarh(aes(xmin = lo, xmax = hi), height = 0.18) +
+  geom_point(size = 3) +
+  geom_text(aes(label = sprintf("%+.1f", shift)), vjust = -1, size = 3.4, show.legend = FALSE) +
+  scale_colour_manual(values = c("Raised Leave" = "firebrick", "Lowered Leave" = "steelblue4"), guide = "none") +
+  scale_x_continuous(breaks = seq(-5, 4, 1), limits = c(-5.3, 4)) +
+  labs(title = "Points of the UK Leave vote attributable to the change in foreign-born population",
+       x = "Percentage points of the UK Leave share (actual 51.9%)", y = NULL,
+       caption = paste0("Notes: Actual minus counterfactual UK Leave share if no area's foreign-born population had changed, treating estimates as causal.\n",
+                        "Change in share measured census to census 2001–2011. England & Wales areas adjusted, weighted by valid votes; Scotland, NI,\n",
+                        "Gibraltar at actual votes. Bars: 95% intervals from coefficient uncertainty (HC1).")) +
+  theme(panel.grid.minor = element_blank())
+ggsave(file.path(dir_fig, "fig_shift.png"), p_shift, width = 9, height = 4.2, dpi = 200, bg = "white")
+p_shift
+```
+
+# Session info
+
+```{r session}
+sessionInfo()
+```

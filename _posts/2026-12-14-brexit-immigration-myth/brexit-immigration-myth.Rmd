@@ -1,0 +1,107 @@
+---
+title: "The persistence of toxic misinformation: immigration growth and the Brexit vote"
+description: |
+  In 2016 The Economist argued that Leave won where the foreign-born population had grown fastest.
+  The pattern is an artefact of computing growth rates from tiny bases. Measured as a change in the
+  population share, the relationship flips sign. Even at face value, immigration growth can account for
+  at most about two points of the Leave vote.
+author:
+  - name: Ralf Martin
+    url: https://mondpanther.github.io/wwwmondpanther/
+date: 2026-12-14
+output:
+  distill::distill_article:
+    self_contained: false
+categories:
+  - Brexit
+  - UK
+  - Immigration
+  - Methods
+preview: eu_flags_preview.jpg
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, out.width = "100%")
+```
+
+```{r photo, out.width="45%", fig.align="center"}
+knitr::include_graphics("eu_flags_protest.jpg")
+```
+
+<p style="text-align:center; font-size:0.85em; color:#666; margin-top:-0.5em;">EU flags at a pro-European protest in London. Photo: Ralf Martin.</p>
+
+A tragedy of recent years is that much of the toxic misinformation in our politics has not come only from malign, anti-democratic and corrupt organisations. Some of it has been made and spread by supposed beacons of liberalism and anti-racism: centre-left parties such as Labour, and liberal newspapers such as *The Economist*.
+
+I was reminded of this recently over a beer talking to a lovely Brit who lives and  and works for a French firm in Paris. Naturally we bemoaned the tragedy of Brexit. But he conceded that a key driver of the vote had been the dramatic increase in foreign-born residents in some parts of the UK, citing analysis by *The Economist*.
+
+I remembered looking at exactly this when the article came out in 2016. I found the analysis badly flawed, and its conclusion far stronger than the data allowed. I never published it. But the myths that grew out of analysis like this have persisted, so now seems a good moment.
+
+### The claim
+
+Three weeks after the referendum, [*The Economist*](https://www.economist.com/britain/2016/07/14/explaining-the-brexit-vote) tackled an inconvenient truth for a popular narrative: that many Brexit voters had a legitimate concern because their local areas were being overwhelmed by migration. The data say the opposite. Areas with many migrants mostly voted Remain: each extra percentage point of foreign-born residents went with more than half a point less Leave.
+
+```{r fig-level, layout="l-body-outset"}
+knitr::include_graphics("fig_level.png")
+```
+
+*The Economist*'s way round this was to look at change instead of levels. Where the foreign-born population had grown by more than 200% between 2001 and 2014, Leave won in 94% of cases. High numbers of migrants don't bother Britons, the conclusion went; high rates of change do.
+
+I can replicate this result. Combining the 2001 Census with the 2014 Annual Population Survey for the 340 local authorities in England and Wales, 16 areas cross the 200% line, and all 16 voted Leave.
+
+### A growth rate from a low base
+
+The problem is what a growth rate measures. The 200% club is Boston, South Holland, Mansfield, Merthyr Tydfil, Chesterfield and similar towns. Most had 1–3% foreign-born residents in 2001. In Merthyr Tydfil, going from about 800 to about 4,000 people counts as +396%. Places that started with almost no migrants are mechanically the ones with extreme growth rates, and such places leaned Leave for many other reasons.
+
+The easiest way to see this is to look at the *change* in the foreign-born share of the population, in percentage points, instead of the growth rate. It uses exactly the same two numbers per area. The sign of the relationship turns.
+
+```{r fig-twin, layout="l-page"}
+knitr::include_graphics("fig_twin.png")
+```
+
+Measured by how much the make-up of a place actually changed, areas with bigger increases voted *more* Remain. Comparing census with census (2001 to 2011), which avoids the noise in the 2014 survey figures, the negative slope is steeper still: about one point less Leave per point of increase in the foreign-born share.
+
+### Controlling for the starting point
+
+Another way to deal with the low-base problem is to look at the change in foreign presence while holding the 2001 share fixed. The starting share stands in for a host of confounders that come with the places that saw very high percentage changes. Doing this, the effect of the change turns positive again: among places with similar starting points, a bigger increase goes with a somewhat higher Leave vote. Adding local household income, earnings and regional differences shrinks it by more than 80% in the census comparison, and it is no longer statistically significant.
+
+### How much of the vote is that?
+
+Even taking the numbers at face value, and treating them as causal, which is generous, the effect is small. Take each area's change in its foreign-born population away and recompute the national result:
+
+- On *The Economist*'s own growth measure, the change accounts for **about 2.2 points** of the UK Leave share.
+- On the change in share, controlling for the 2001 share, it is **about 2.3 points**.
+- With income, earnings and region also controlled for, it is **0.4 points**.
+
+Two points might have been enough to tip a 52–48 vote. But it is far from a major factor, and it is an upper bound.
+
+What's more, the same kind of analysis supports the opposite story just as easily. Without controlling for the starting point, the change in share says that the rise in foreign-born residents *lowered* the Leave vote by **nearly 4 points**. Read that way, it was the lack of exposure to new arrivals that starved support for remaining in the EU.
+
+```{r fig-shift, layout="l-body-outset"}
+knitr::include_graphics("fig_shift.png")
+```
+
+```{r photo-dragon, out.width="50%", fig.align="center"}
+knitr::include_graphics("city_dragon_eu_flag.jpg")
+```
+
+<p style="text-align:center; font-size:0.85em; color:#666; margin-top:-0.5em;">An EU flag draped over one of the dragons that mark the boundary of the City of London. Photo: Ralf Martin.</p>
+
+### Why it matters
+
+A fragile correlation became a political premise. If voters revolted against the pace of immigration, the lesson for mainstream parties is to promise to slow it and to borrow the populists' framing. The Labour government still seems hellbent on attacking the economic foundations of the UK, apparently in the belief that it owes the xenophobes something. Its [latest attack on universities](https://www.ft.com/content/97fd8449-b820-4f97-b431-10669b7ae74a) is one example.
+
+That is what makes it toxic. A claim that lends respectability to the idea that immigrants cause social breakdown, stamped with the authority of a liberal publication, is very hard to correct once it is everywhere.
+
+```{r photo-maastricht, out.width="55%", fig.align="center"}
+knitr::include_graphics("maastricht_1991_signed.jpg")
+```
+
+<p style="text-align:center; font-size:0.85em; color:#666; margin-top:-0.5em;">A signed memento of the Maastricht European Council, 9–10 December 1991, signed by the leaders of the twelve member states, John Major among them, and Commission President Jacques Delors. Photo: Ralf Martin.</p>
+
+---
+
+## Report, code and data
+
+* The full write-up, with every regression table, the outlier and survey-noise checks, the income controls and the counterfactual calculations: [report.pdf](report.pdf)
+* Replication: [brexit_immigration.Rmd](analysis/brexit_immigration.Rmd) downloads the raw data from the original sources (or uses the bundled copies) and reproduces every figure and table. Everything needed to rerun it, code plus raw and derived data, is in one file: [brexit_immigration_replication.zip](brexit_immigration_replication.zip). Rendered version: [brexit_immigration.html](analysis/brexit_immigration.html). The merged local-authority dataset is [brexit_immigration_la.csv](analysis/data/derived/brexit_immigration_la.csv); the counterfactual estimates are in [counterfactual_leave.csv](analysis/data/derived/counterfactual_leave.csv).
+* Sources: Electoral Commission referendum results; Census 2001 (KS005) and 2011 (QS203UK) country of birth, via Nomis; ONS *Population of the UK by country of birth and nationality* (Annual Population Survey), 2014 and 2015; ONS gross disposable household income by local authority, 1997–2016; ASHE median weekly pay by place of residence, via Nomis.
